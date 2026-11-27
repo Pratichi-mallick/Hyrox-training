@@ -1,0 +1,114 @@
+<!-- ============================================================
+     12 Week Program 2026 Q2 — PART 2 of 2
+     Paste this into the SECOND Webflow embed block (below Part 1).
+     ============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<div class="toolbar">
+  <label class="theme-toggle" onclick="toggleTheme()">
+    <span class="toggle-label" id="themeLabel">Light</span>
+    <div class="toggle-track"><div class="toggle-thumb"></div></div>
+    <span style="color:var(--muted);font-family:var(--mono);font-size:11px;">Dark</span>
+  </label>
+  <a class="excel-link" href="https://docs.google.com/spreadsheets/d/1oMpvD9OYhm3sbzs94czTM8UOmG-QTKuP" target="_blank" rel="noopener">
+    <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 1H2.5A1.5 1.5 0 001 2.5v7A1.5 1.5 0 002.5 11h7A1.5 1.5 0 0011 9.5V5M7 1l4 4M7 1v4h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Edit in Excel
+  </a>
+</div>
+<div class="header">
+  <div class="header-eyebrow">// 12 week program 2026 Q2</div>
+  <h1 class="header-title">Strength + <span>Recomp</span><br>Training Programme</h1>
+  <div class="header-meta">
+    <div class="meta-pill">Start: <b>79.8 kg</b></div>
+    <div class="meta-pill">Target: <b>72–73 kg</b></div>
+    <div class="meta-pill">Height: <b>167 cm</b></div>
+    <div class="meta-pill">Squat 5RM: <b>110 kg</b></div>
+    <div class="meta-pill">Bench 5RM: <b>85 kg</b></div>
+    <div class="meta-pill">Hack 5RM: <b>160 kg</b></div>
+  </div>
+</div>
+<div class="section-label">Phase</div>
+<div class="phase-row">
+  <button class="phase-btn p1 active" onclick="setPhase('p1')">Phase 1 — Hypertrophy (Wk 1–4)</button>
+  <button class="phase-btn p2" onclick="setPhase('p2')">Phase 2 — Strength (Wk 5–8)</button>
+  <button class="phase-btn p3" onclick="setPhase('p3')">Phase 3 — Power + Cut (Wk 9–12)</button>
+  <button class="phase-btn deload" onclick="setPhase('deload')">Deload (every 4th week)</button>
+</div>
+<div class="phase-banner" id="phaseBanner"></div>
+<div class="section-label">Week</div>
+<div class="week-row" id="weekRow"></div>
+<div class="section-label">Day</div>
+<div class="day-row" id="dayRow"></div>
+<div id="sessionPanel"></div>
+
+<script>
+
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeLabel').textContent=isDark?'Light':'Dark';
+  try{localStorage.setItem('theme',isDark?'light':'dark');}catch(e){}
+}
+(function(){
+  let t='light';
+  try{t=localStorage.getItem('theme')||'light';}catch(e){}
+  document.documentElement.setAttribute('data-theme',t);
+  const lbl=document.getElementById('themeLabel');
+  if(lbl) lbl.textContent=t==='dark'?'Dark':'Light';
+})();
+let state={phase:'p1',week:1,day:'mon',option:0};
+function setPhase(p){state.phase=p;state.week=PHASES[p].weeks[0]||1;state.day='mon';state.option=0;document.querySelectorAll('.phase-btn').forEach(b=>b.classList.remove('active'));document.querySelector('.phase-btn.'+p).classList.add('active');renderAll();}
+function setWeek(w){state.week=w;state.option=0;document.querySelectorAll('.week-btn').forEach(b=>b.classList.toggle('active',+b.dataset.w===w));renderSession();}
+function setDay(d){state.day=d;state.option=0;document.querySelectorAll('.day-btn').forEach(b=>b.classList.toggle('active',b.dataset.d===d));renderSession();}
+function setOption(i){state.option=i;document.querySelectorAll('.opt-btn').forEach(b=>b.classList.toggle('active',+b.dataset.i===i));renderExercises();}
+function renderAll(){renderPhaseBanner();renderWeeks();renderDays();renderSession();}
+function renderPhaseBanner(){const p=PHASES[state.phase];const el=document.getElementById('phaseBanner');el.className='phase-banner '+p.cls;el.innerHTML=`<div style="flex:1"><div class="pb-title">${p.name}</div><div class="pb-desc">${p.desc}</div></div><div class="pb-badge">${p.badge} \u00b7 ${p.repLabel}</div>`;}
+function renderWeeks(){const p=PHASES[state.phase];const weeks=p.weeks.length?p.weeks:[1,2,3,4];document.getElementById('weekRow').innerHTML=weeks.map(w=>`<button class="week-btn ${w===state.week?'active':''}" data-w="${w}" onclick="setWeek(${w})">Wk ${w}</button>`).join('');}
+function renderDays(){document.getElementById('dayRow').innerHTML=DAYS.map(d=>`<div class="day-btn ${d.cls} ${d.key===state.day?'active':''}" data-d="${d.key}" onclick="setDay('${d.key}')"><span class="day-label">${d.label}</span><span class="day-type">${d.type}</span><div class="day-dot"></div></div>`).join('');}
+function renderSession(){
+  const d=state.day;const panel=document.getElementById('sessionPanel');
+  if(d==='sun'){panel.innerHTML=`<div class="rest-card"><p style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:8px;">Rest or Active Recovery</p><p>If you ran long on Saturday, this is full rest. Otherwise a 20\u201330 min easy walk or mobility session is fine.</p><p style="margin-top:12px;font-size:12px;">Priority: sleep, nutrition, hydration.</p></div>`;return;}
+  const runKey=d==='fri'?'fri_run':d==='sat'?'sat':d==='wed'?'wed':null;
+  if(runKey&&!SESSIONS[d]){panel.innerHTML=renderRunSession(runKey);return;}
+  if(RUN_SESSIONS[d]){panel.innerHTML=renderRunSession(d);return;}
+  const session=SESSIONS[d];if(!session)return;
+  let html=`<div class="session-panel">`;
+  html+=`<div class="session-header"><div><div class="session-title">${session.title}</div><div class="session-goal">${session.goal}</div></div><div class="session-badges"><div class="badge highlight">${session.duration}</div><div class="badge">Pyramid up</div><div class="badge">${PHASES[state.phase].repLabel}</div></div></div>`;
+  if(session.injury)html+=`<div class="injury-bar">\u26a0 Injury note: ${session.injury}</div>`;
+  if(session.options){
+    html+=`<div style="display:flex;gap:8px;margin-bottom:20px;">${session.options.map((o,i)=>`<button class="phase-btn p1 opt-btn ${i===state.option?'active':''}" data-i="${i}" onclick="setOption(${i})">${o.label}</button>`).join('')}</div>`;
+    html+=`<div id="exerciseTable">`+renderExerciseTable(session.options[state.option].exercises)+`</div>`;
+  }else{
+    html+=`<div id="exerciseTable">`+renderExerciseTable(session.exercises)+`</div>`;
+  }
+  html+=renderProgressNote()+`</div>`;
+  panel.innerHTML=html;
+}
+function renderExercises(){const session=SESSIONS[state.day];if(!session||!session.options)return;document.getElementById('exerciseTable').innerHTML=renderExerciseTable(session.options[state.option].exercises);}
+function renderExerciseTable(exercises){
+  const p=state.phase;const topCls=PHASES[p].topCls;
+  let html=`<table class="ex-table"><thead><tr><th style="width:20px"></th><th>Exercise</th><th class="sets-col" style="text-align:right">Sets / Weight</th></tr></thead><tbody>`;
+  exercises.forEach((ex,i)=>{
+    html+=`<tr><td class="ex-num">${String(i+1).padStart(2,'0')}</td><td><div class="ex-name">${ex.name}</div><div class="ex-note ${ex.warn?'warning':''} ${ex.tip?'tip':''}">${ex.note}</div></td><td style="text-align:right">`;
+    const rows=(ex.sets[p]||ex.sets.p1||[]);
+    if(!rows.length){html+=`<div style="font-family:var(--mono);font-size:12px;color:var(--muted)">see note</div>`;}
+    else{html+=`<div class="pyramid">`;rows.forEach((r,idx)=>{html+=`<div class="set-row"><span class="set-label">S${idx+1}</span><span class="set-weight ${r.top?topCls:''}">${r.w}</span><span class="set-reps">\xd7 ${r.r}</span></div>`;});html+=`</div>`;}
+    html+=`</td></tr>`;
+  });
+  html+=`</tbody></table>`;return html;
+}
+function renderRunSession(key){
+  const r=RUN_SESSIONS[key];if(!r)return'';
+  let html=`<div class="run-card"><div class="run-card-title">${r.title}</div><div class="run-card-sub">${r.sub}</div>`;
+  if(r.specs)html+=`<div class="run-specs">`+r.specs.map(s=>`<div class="run-spec"><div class="rs-label">${s.label}</div><div class="rs-val">${s.val} <span class="rs-unit">${s.unit}</span></div></div>`).join('')+`</div>`;
+  if(r.options)html+=r.options.map(o=>`<div style="margin-top:16px;"><div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:10px;">${o.label}</div><div class="run-specs">`+o.specs.map(s=>`<div class="run-spec"><div class="rs-label">${s.label}</div><div class="rs-val">${s.val} <span class="rs-unit">${s.unit}</span></div></div>`).join('')+`</div></div>`).join('');
+  html+=`<div class="progress-note" style="margin-top:16px;">${r.note}</div></div>`;return html;
+}
+function renderProgressNote(){
+  const notes={p1:'<b>Progressive overload:</b> Add 2.5 kg to your top set each week if you complete all reps cleanly.',p2:'<b>Progressive overload:</b> Add 2.5 kg to all sets every week. Your 5RM should increase by week 8.',p3:'<b>Explosive intent:</b> Same load as late Phase 2 but move the bar fast. Deficit is higher \u2014 prioritise recovery.',deload:'<b>Deload rules:</b> 60% of Phase 2 top sets, 3 sets max, no grinding. This is mandatory.'};
+  return`<div class="progress-note">${notes[state.phase]}</div>`;
+}
+renderAll();
+
+</script>
