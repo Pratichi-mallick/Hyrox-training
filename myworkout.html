@@ -676,8 +676,9 @@ pullLogs(st.p);
 // When embedded in Webflow (iframe), tell the parent page our height so there is no inner scrollbar
 if(window.parent!==window){
   let lastH=0;
-  const sendH=()=>{const h=Math.ceil(document.documentElement.scrollHeight); if(Math.abs(h-lastH)>2){lastH=h; window.parent.postMessage({type:'myworkout-height',h},'*');}};
-  new ResizeObserver(sendH).observe(document.body);
+  app.style.minHeight='0';
+  const sendH=()=>{const h=Math.ceil(app.getBoundingClientRect().height); if(Math.abs(h-lastH)>2){lastH=h; window.parent.postMessage({type:'myworkout-height',h},'*');}};
+  new ResizeObserver(sendH).observe(app);
   window.addEventListener('load',sendH); sendH();
 }
 }
