@@ -182,7 +182,7 @@ h1 b{font-weight:500;color:var(--accent)}
   <div id="warmup"></div>
 
   <div id="session"></div>
-  <p class="foot">Week 1 loads come from your 5RMs; set them by feel at RPE 6 to 7 and overwrite any number. From Week 2 each set shows last week's load beside this week's, which starts the same; whatever you change becomes next week's previous load. Deloads prefill at 60% and the week after a deload builds on the week before it. Entries are saved in this browser on this device only, so log your top sets in the sheet too.</p>
+  <p class="foot">Week 1 loads come from your 5RMs; set them by feel at RPE 6 to 7 and overwrite any number. From Week 2 each set shows last week's load beside this week's, which starts the same; whatever you change becomes next week's previous load. Deloads prefill at 60% and the week after a deload builds on the week before it. Every set saves to the family sheet automatically (and on this device if you are offline, sending later).</p>
 </div>
 </div>
 
@@ -533,8 +533,8 @@ function liftSession(key){
   h += ex.map((o,n)=>{const e=o.e;return `<div class="ex" data-name="${esc(e[1])}"><div class="num">${String(n+1).padStart(2,'0')}</div><div><div class="en">${esc(e[1])}${e[0]?'<span class="star">★</span>':''}<span class="ep">${esc(e[2])}</span></div><div class="cue">${esc(e[10])}</div></div>${setsHTML(e,tier,key,o.i)}</div>`}).join('');
   h += `</div>`;
   if(S.post && tier==='great') h += `<div class="block">After</div><div class="note">${esc(S.post)}</div>`;
-  h += `<div class="logbox"><div><b>Top sets to log in the sheet</b><div id="topList" class="toplist"></div></div><div class="row"><button type="button" class="btn" id="copyTop">Copy</button><button type="button" class="btn" id="resetWk">Clear this session</button></div></div>`;
-  h += `<div class="note" style="margin-top:14px"><b>Progress rule:</b> not at the top of the range yet, same load +1 rep. Hit the top, add one increment and drop to the bottom of the range. Missed it, repeat. Entries save on this device only.</div></div>`;
+  h += `<div class="logbox"><div><b>Today's top sets</b> (saved to the sheet automatically)<div id="topList" class="toplist"></div></div><div class="row"><button type="button" class="btn" id="copyTop">Copy</button><button type="button" class="btn" id="resetWk">Clear this session</button></div></div>`;
+  h += `<div class="note" style="margin-top:14px"><b>Progress rule:</b> not at the top of the range yet, same load +1 rep. Hit the top, add one increment and drop to the bottom of the range. Missed it, repeat. Every set saves to the family sheet automatically.</div></div>`;
   return h;
 }
 
