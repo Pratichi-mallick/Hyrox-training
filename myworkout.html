@@ -208,85 +208,90 @@ const WARM = 'Warm-up, 6 min: 3 min easy cardio, then 2 rounds of world\'s great
 // type: P pyramid, S straight, C carry (reps = metres), B bodyweight
 const D = {
   prat:{
-    name:'Prat',colour:'#c8f060',desc:'Lean muscle · marathon + Hyrox',
-    stats:[['Now','79 kg'],['12-wk target','74.5 kg'],['Body fat','25%'],['Height','167 cm'],['Squat 5RM','110 kg'],['Bench 5RM','85 kg'],['Farmer 30 s','32 kg'],['Run','20 km/wk']],
-    week:[['Mon','Upper','lift','upper'],['Tue','Lower','lift','lower'],['Wed','Rest','rest'],['Thu','Run: quality','cardio','quality'],['Fri','Run: long','cardio','long'],['Sat','Full Body','lift','full'],['Sun','Rest','rest']],
+    name:'Prat',colour:'#c8f060',desc:'Muscle + definition · injury-free',
+    stats:[['Now','79 kg'],['12-wk target','74.5 kg'],['Body fat','25%'],['Height','167 cm'],['Squat 5RM','110 kg'],['Bench 5RM','85 kg'],['Farmer 30 s','32 kg'],['Running','paused in Jan (Achilles)']],
+    week:[['Mon','Push + Z2','lift','push'],['Tue','Lower A','lift','lowerA'],['Wed','Zone 2','cardio','z2'],['Thu','Pull + Z2','lift','pull'],['Fri','Lower B','lift','lowerB'],['Sat','Rest','rest'],['Sun','Full Body','lift','full']],
     s:{
-      upper:{title:'Upper',goal:'Push, pull and arms: bench, pull-up, shoulder press, two rows, then delts and an arm superset.',dur:'65–75 min',post:'After: 20 min Zone 2 on the SkiErg or rower (Hyrox engine).',ex:[
-        [1,'Barbell bench press','Push','P','kg',10,12,60,2.5,4,'2 s down, drive up fast. Feet planted.'],
-        [1,'Pull-up','Pull (vertical)','S','kg added',8,10,0,2.5,3,'Dead hang at the bottom. Add weight once 3 × 10 is clean.'],
-        [1,'Seated DB shoulder press','Push (overhead)','P','kg/hand',10,12,22,2,4,'Back on the bench, full range, no lockout at the top.'],
-        [0,'Lat pulldown','Pull (vertical)','S','kg',10,12,50,2.5,3,'Wide grip, pull to the upper chest, full stretch at the top.'],
-        [0,'Chest-supported DB row','Pull (horizontal)','S','kg/hand',10,12,22,2,3,'Chest on the pad. Pause at the top.'],
-        [0,'Seated cable row, close grip','Pull (horizontal)','S','kg',10,12,55,2.5,3,'Tall chest, elbows tight, do not lean back.'],
-        [0,'DB lateral raise','Delts','S','kg/hand',12,15,6,1,3,'Lead with the elbows, stop at shoulder height.'],
-        [0,'Rope tricep pushdown','Triceps','S','kg',10,12,20,2.5,3,'Superset with the curl. Elbows pinned, squeeze at the bottom.'],
-        [0,'Incline DB curl','Biceps','S','kg/hand',10,12,8,2,3,'Superset with the pushdown. Full stretch, slow lowering.'],
-        [0,'Seated plate Russian twist','Rotation','S','kg plate',10,12,10,5,3,'Feet on the floor. Rotate the ribs, not just the arms.'],
-        [0,'Farmer carry','Carry','C','kg/hand',40,40,24,2,4,'Tall posture, quick short steps.'],
+      push:{title:'Push',goal:'Chest, shoulders and triceps: bench and shoulder press lead, then incline, delts and arms.',post:w=>`After: ${Z2POST[w-1][0]} Zone 2 bike, 125–140 bpm, seated, easy gears.`,ex:[
+        [1,'Barbell bench press','Push (horizontal)','P','kg',10,12,80,2.5,4,'2 s down, drive up fast. Feet planted.'],
+        [1,'Seated DB shoulder press','Push (overhead)','P','kg/hand',10,12,17.5,2.5,4,'Back on the bench, full range, no lockout at the top.'],
+        [0,'Incline DB press','Push (incline)','S','kg/hand',10,12,20,2,3,'30° bench, 2 s lowering.'],
+        [0,'DB lateral raise','Delts','S','kg/hand',12,15,8,1,3,'Lead with the elbows, stop at shoulder height.'],
+        [0,'Rope tricep pushdown','Triceps','S','kg',10,12,32,2.5,3,'Elbows pinned, squeeze at the bottom.'],
+        [0,'Pallof press','Anti-rotation','S','kg',10,12,null,2.5,3,'Press out, hold 2 s, do not twist.'],
       ]},
-      lower:{title:'Lower',goal:'Squat, hinge and single-leg work, calf work for the Achilles, and two core moves on Great days.',pre:'Before: 10 min easy bike. No running after this session.',warn:'Achilles: no jumping in Phase 1. Stop calf work if pain goes above 3/10.',ex:[
+      lowerA:{title:'Lower A · squat',goal:'Squat-led legs, Achilles rehab on the calves, core on Great days.',warn:'Achilles: no jumping or running this month. Stop calf work if pain goes above 3/10.',ex:[
         [1,'Back squat','Squat','P','kg',10,12,77.5,2.5,4,'3 s down. Belt on the top set.'],
-        [1,'Romanian deadlift','Hinge','P','kg',10,12,70,2.5,4,'Hips back, neutral spine, bar close.'],
-        [1,'Bulgarian split squat','Lunge','S','kg/hand',8,10,14,2,3,'Per leg. Front heel down, torso slightly forward.'],
-        [0,'Hamstring curl','Hinge','S','kg',12,15,null,2.5,2,'3 s lowering.'],
-        [0,'Calf raise, straight + bent knee','Achilles','S','kg/hand',15,20,0,2,3,'3 s lowering, full range.'],
-        [0,'Suitcase carry','Carry','C','kg',30,30,24,2,3,'Metres per side. Do not lean.'],
+        [1,'Bulgarian split squat','Lunge','S','kg/hand',8,10,16,2,3,'Per leg. Front heel down, torso slightly forward.'],
+        [0,'Leg press','Squat','S','kg',10,12,null,5,3,'Full range without the lower back lifting.'],
+        [0,'Hamstring curl','Hinge','S','kg',12,15,35,2.5,3,'3 s lowering.'],
+        [0,'Seated calf raise','Achilles rehab','S','kg',12,15,null,2.5,3,'3 s lowering, 2 s pause at the bottom.'],
         [0,'Hanging knee raise','Core','B','reps',10,15,null,null,3,'Great day only. No swinging, curl the pelvis up.','great'],
         [0,'Front plank','Core','B','sec',40,60,null,null,3,'Great day only. Squeeze glutes, ribs down.','great'],
       ]},
-      full:{title:'Full Body',goal:'Hyrox-style strength: hinge, wall balls, sled and carries, plus a small-muscle accessory circuit for shoulders, hips and shins.',dur:'65–75 min',pre:'Before: 10 min easy row.',ex:[
-        [1,'Trap-bar deadlift','Hinge','P','kg',8,10,null,2.5,4,'Brace, push the floor away.'],
-        [1,'Wall balls','Squat + push','S','kg ball',15,20,6,3,4,'Full squat depth, hit the 3 m target.'],
-        [1,'Sled push + sled pull','Push / pull','C','kg on sled',12.5,12.5,null,10,4,'Low hips on the push, arms long on the pull.'],
-        [0,'Single-arm DB row','Pull','S','kg',10,12,24,2,3,'Brace on the bench, elbow to hip.'],
-        [0,'DB reverse lunge','Lunge','S','kg/hand',8,10,12,2,3,'Burpee broad jumps only from Phase 2, and only if the Achilles is clear.'],
-        [0,'Landmine rotation','Rotation','S','kg on bar',8,10,null,2.5,3,'Pivot the back foot. Arms stay long.'],
-        [0,'Rear-delt DB reverse fly','Rear delts','S','kg/hand',12,15,6,1,3,'Accessory circuit: do 7 to 10 back to back. Chest on an incline bench, thumbs down.'],
-        [0,'Band external rotation','Rotator cuff','B','reps',12,15,null,null,3,'Elbow pinned to the side, slow both ways.'],
-        [0,'Hip abduction machine','Glute med','S','kg',12,15,40,5,3,'Lean slightly forward, pause at the end range. Protects knees on long runs.'],
-        [0,'Tibialis raise, back to wall','Shins / ankle','B','reps',15,20,null,null,3,'Heels down, lift the toes high. Pairs with calf work for the Achilles.'],
-        [0,'Farmer carry, 200 m broken','Carry','C','kg/hand',200,200,24,2,1,'Put down as few times as possible.'],
+      pull:{title:'Pull',goal:'Back and biceps: vertical and horizontal pulls, rear delts and a heavy carry.',post:w=>`After: ${Z2POST[w-1][1]} Zone 2 swim (easy, breathe every 3 strokes) or bike.`,ex:[
+        [1,'Pull-up','Pull (vertical)','S','kg added',5,8,0,2.5,3,'Dead hang at the bottom. Build to 3 × 8 at bodyweight, then add weight.'],
+        [1,'Lat pulldown','Pull (vertical)','P','kg',10,12,54,2.5,4,'Wide grip, pull to the upper chest, full stretch at the top.'],
+        [1,'Chest-supported DB row','Pull (horizontal)','S','kg',10,12,50,2.5,3,'Chest on the pad. Pause at the top.'],
+        [0,'Seated cable row, close grip','Pull (horizontal)','S','kg',10,12,45,2.5,3,'Tall chest, elbows tight, do not lean back.'],
+        [0,'Rear-delt DB reverse fly','Rear delts','S','kg/hand',12,15,6,1,3,'Chest on an incline bench, thumbs down.'],
+        [0,'Incline DB curl','Biceps','S','kg/hand',10,12,10,2,3,'Full stretch, slow lowering.'],
+        [0,'Farmer carry','Carry','C','kg/hand',40,40,24,2,4,'Tall posture, quick short steps.'],
+      ]},
+      lowerB:{title:'Lower B · hinge',goal:'Hinge-led legs: RDL and hip thrust, single-leg work, hips and shins.',warn:'Achilles: no jumping or running this month. Stop calf work if pain goes above 3/10.',ex:[
+        [1,'Romanian deadlift','Hinge','P','kg',10,12,70,2.5,4,'Hips back, neutral spine, bar close.'],
+        [1,'Hip thrust','Hinge','P','kg',10,12,80,5,4,'Pause 1 s at the top. Chin tucked.'],
+        [0,'DB reverse lunge','Lunge','S','kg/hand',8,10,12,2,3,'Step back softly, front knee stable.'],
+        [0,'Hip abduction machine','Glute med','S','kg',12,15,40,5,3,'Lean slightly forward, pause at the end range.'],
+        [0,'Tibialis raise, back to wall','Shins / ankle','B','reps',15,20,null,null,3,'Heels down, lift the toes high.'],
+        [0,'Straight-knee calf raise','Achilles rehab','S','kg/hand',15,20,14,2,3,'3 s lowering, full range.'],
+      ]},
+      full:{title:'Full Body',goal:'The big six from your Upper and Lower days, at a moderate effort (RPE 7).',ex:[
+        [1,'Deadlift (trap bar or conventional)','Hinge','S','kg',8,10,null,2.5,3,'Brace, push the floor away. RPE 7.'],
+        [0,'Back squat','Squat','S','kg',8,10,60,2.5,3,'Lighter than Tuesday. 3 s down.'],
+        [0,'Barbell bench press','Push','S','kg',8,10,65,2.5,3,'Moderate: keep 2 to 3 reps in the tank before Monday.'],
+        [0,'Seated DB shoulder press','Push (overhead)','S','kg/hand',8,10,15,2.5,3,'Full range, ribs down.'],
+        [0,'Seated cable row, close grip','Pull (horizontal)','S','kg',8,10,40,2.5,3,'Tall chest, squeeze the blades.'],
+        [0,'Lat pulldown','Pull (vertical)','S','kg',8,10,45,2.5,3,'Pull to the upper chest.'],
+        [0,'Suitcase carry','Carry','C','kg',30,30,24,2,3,'Metres per side. Do not lean.'],
       ]},
     },
-    bad:{upper:'upper',lower:'lower',full:'full',adds:{upper:[['Tempo squat (3 s down)','Squat'],['Reverse lunge','Lunge']]}},
+    bad:{push:'upper',pull:'upper',lowerA:'lower',lowerB:'lower',full:'full',adds:{push:[['Tempo squat (3 s down)','Squat'],['Reverse lunge','Lunge']],pull:[['Tempo squat (3 s down)','Squat'],['Reverse lunge','Lunge']]}},
   },
   louise:{
-    name:'Louise',colour:'#8bdfb0',desc:'Lean + strong · triathlon',
-    stats:[['Now','72 kg'],['12-wk target','67.5 kg'],['Body fat','28%'],['Height','165 cm'],['Squat 5RM','70 kg'],['Bench 5RM','40 kg'],['Farmer 30 s','24 kg'],['Run','15 km/wk']],
-    week:[['Mon','Upper','lift','upper'],['Tue','Lower','lift','lower'],['Wed','Rest','rest'],['Thu','Full Body','lift','full'],['Fri','Rest','rest'],['Sat','Tri cardio','cardio','tri'],['Sun','Rest','rest']],
+    name:'Louise',colour:'#8bdfb0',desc:'Strength + mini triathlon (25/28 Mar)',
+    stats:[['Now','72 kg'],['12-wk target','67.5 kg'],['Body fat','28%'],['Height','165 cm'],['Squat 5RM','70 kg'],['Bench 5RM','40 kg'],['Race','250 m swim · 20 km bike · 5 km run'],['Swim now','50 m freestyle']],
+    week:[['Mon','Lower','lift','lower'],['Tue','Push','lift','push'],['Wed','Run: speed','cardio','speed'],['Thu','Pull + swim','lift','pull'],['Fri','Rest','rest'],['Sat','Run / brick','cardio','sat'],['Sun','Swim','cardio','swim']],
     s:{
-      upper:{title:'Upper',goal:'Swim-strong back and shoulders, with pressing for balance.',post:'Optional after: 20 min Zone 2 bike or easy run.',ex:[
-        [1,'DB bench press','Push','P','kg/hand',10,12,10,2,4,'2 s down, wrists stacked over elbows.'],
-        [1,'Lat pulldown','Pull','P','kg',10,12,null,2.5,4,'Pull to the upper chest. Full stretch at the top.'],
-        [1,'Half-kneeling single-arm DB press','Push (overhead)','S','kg',10,12,6,2,3,'Ribs down, do not lean away.'],
-        [0,'Seated cable row','Pull','S','kg',12,15,null,2.5,3,'Shoulders down, squeeze the blades.'],
-        [0,'Straight-arm pulldown + face pull','Pull / shoulders','S','kg',15,18,null,2.5,2,'The swim catch, then shoulder health.'],
-        [0,'Pallof press','Anti-rotation','S','kg',10,12,null,2.5,3,'Press out, hold 2 s, do not twist.'],
-        [0,'Farmer carry','Carry','C','kg/hand',40,40,18,2,3,'Tall posture, quick short steps.'],
-      ]},
-      lower:{title:'Lower',goal:'Single-leg strength and durability for the bike and run.',ex:[
+      lower:{title:'Lower',goal:'Strong legs and hips for the bike and run, with calf and shin durability.',ex:[
         [1,'Back squat','Squat','P','kg',10,12,50,2.5,4,'3 s down, knees track over toes.'],
         [1,'DB Romanian deadlift','Hinge','P','kg/hand',10,12,16,2,4,'Hips back, DBs close to the legs.'],
         [1,'Bulgarian split squat','Lunge','S','kg/hand',8,10,6,2,3,'Front heel down, torso slightly forward.'],
         [0,'Hip thrust (barbell or machine)','Hinge','S','kg',12,15,40,2.5,3,'Pause 1 s at the top. Chin tucked.'],
-        [0,'Calf raise, straight + bent knee','Durability','S','kg/hand',15,20,0,2,3,'3 s lowering, full range.'],
-        [0,'Side plank','Anti-lateral core','B','sec',30,45,null,null,3,'Hold per side. Hips high.'],
-      ]},
-      full:{title:'Full Body',goal:'Every pattern in one session, no sled needed.',post:'Optional after: 20 min Zone 2 bike or easy run.',ex:[
-        [1,'KB or trap-bar deadlift','Hinge','P','kg',10,12,null,2.5,4,'Brace, push the floor away.'],
-        [1,'DB thruster','Squat + push','S','kg/hand',10,12,6,2,3,'Drive from the legs into the press.'],
-        [1,'Single-arm DB row','Pull','S','kg',10,12,12,2,3,'Brace on the bench, elbow to hip.'],
-        [0,'Reverse lunge','Lunge','S','kg/hand',8,10,6,2,3,'Step back softly, front knee stable.'],
-        [0,'Seated plate Russian twist','Rotation','S','kg plate',10,12,5,2.5,3,'Feet on the floor, slow.'],
-        [0,'Suitcase carry','Carry','C','kg',30,30,16,2,3,'Metres per side. Do not lean.'],
         [0,'Hip abduction machine','Glute med','S','kg',12,15,30,5,3,'Lean slightly forward, pause at the end range.'],
-        [0,'Tibialis raise, back to wall','Shins / ankle','B','reps',15,20,null,null,3,'Heels down, lift the toes high.'],
         [0,'Calf raise','Calves','S','kg/hand',15,20,0,2,3,'3 s lowering, full range.'],
+        [0,'Tibialis raise, back to wall','Shins / ankle','B','reps',15,20,null,null,3,'Heels down, lift the toes high.'],
         [0,'Front plank','Core','B','sec',30,45,null,null,3,'Squeeze glutes, ribs down.'],
       ]},
+      push:{title:'Push',goal:'Chest, shoulders and triceps for a stronger swim stroke and posture.',ex:[
+        [1,'DB bench press','Push (horizontal)','P','kg/hand',10,12,10,2,4,'2 s down, wrists stacked over elbows.'],
+        [1,'Seated DB shoulder press','Push (overhead)','S','kg/hand',10,12,6,2,3,'Back on the bench, ribs down.'],
+        [0,'Incline DB press','Push (incline)','S','kg/hand',10,12,8,2,3,'30° bench, 2 s lowering.'],
+        [0,'DB lateral raise','Delts','S','kg/hand',12,15,3,1,3,'Lead with the elbows, stop at shoulder height.'],
+        [0,'Rope tricep pushdown','Triceps','S','kg',10,12,10,2.5,3,'Elbows pinned, squeeze at the bottom.'],
+        [0,'Pallof press','Anti-rotation','S','kg',10,12,null,2.5,3,'Press out, hold 2 s, do not twist.'],
+      ]},
+      pull:{title:'Pull',goal:'Back strength for the swim pull, plus posture and grip.',post:()=>'Optional after: 20 min technique swim (kickboard, side breathing, 25 m repeats).',ex:[
+        [1,'Lat pulldown','Pull (vertical)','P','kg',10,12,null,2.5,4,'Pull to the upper chest. Full stretch at the top.'],
+        [1,'Single-arm DB row','Pull (horizontal)','S','kg',10,12,12,2,3,'Brace on the bench, elbow to hip.'],
+        [0,'Seated cable row','Pull (horizontal)','S','kg',12,15,null,2.5,3,'Shoulders down, squeeze the blades.'],
+        [0,'Straight-arm pulldown + face pull','Pull / shoulders','S','kg',15,18,null,2.5,2,'The swim catch, then shoulder health.'],
+        [0,'Rear-delt DB reverse fly','Rear delts','S','kg/hand',12,15,3,1,3,'Chest on an incline bench, thumbs down.'],
+        [0,'DB curl','Biceps','S','kg/hand',10,12,5,1,3,'Elbows still, slow lowering.'],
+        [0,'Farmer carry','Carry','C','kg/hand',40,40,18,2,3,'Tall posture, quick short steps.'],
+      ]},
     },
-    bad:{upper:'upper',lower:'lower',full:'full',adds:{lower:[['Incline push-up (hands on a table)','Push']]}},
+    bad:{lower:'lower',push:'upper',pull:'upper',adds:{lower:[['Incline push-up (hands on a table)','Push']]}},
   },
   alpana:{
     name:'Alpana',colour:'#f0c060',desc:'Lean + strong · health and mobility',
@@ -342,7 +347,23 @@ const BAD = {
   full:{title:'Full Body, at home',items:[['Push-up','Push'],['Backpack bent-over row','Pull'],['Bodyweight squat','Squat'],['Good morning, hands on head','Hinge'],['Static split squat','Lunge'],['Standing bottle woodchop, slow','Rotation'],['Farmer hold, standing still','Carry']]},
 };
 
-const LONG = [10,11,12,8,12,13,14,9,14,15,16,10];
+// Prat Zone 2 (no running): [Mon after Push, Thu after Pull, Wed main] minutes by week; from Week 5 repeat Week 3 until the return-to-run plan
+const Z2POST = [['30 min','30 min',60],['35 min','35 min',70],['40 min','40 min',80],['25 min','20 min',45],['40 min','40 min',80],['40 min','40 min',80],['40 min','40 min',80],['25 min','20 min',45],['40 min','40 min',80],['40 min','40 min',80],['40 min','40 min',80],['25 min','20 min',45]];
+// Louise swim plan by week: [main set, milestone]
+const SWIM = [
+ ['Drills: kickboard 4 × 25 m, side-breathing 4 × 25 m, then 6 × 25 m freestyle, 30 s rest','Comfortable 25 m repeats'],
+ ['Drills 10 min, then 8 × 25 m, 30 s rest, then 2 × 50 m','2 × 50 m'],
+ ['Drills 10 min, then 4 × 50 m, 45 s rest','4 × 50 m'],
+ ['Deload: 20 min easy drills','—'],
+ ['Drills 8 min, then 4 × 50 m, then 2 × 75 m','75 m without stopping'],
+ ['Drills 8 min, then 3 × 75 m, then 100 m','100 m without stopping'],
+ ['Drills 8 min, then 2 × 100 m, 60 s rest','2 × 100 m'],
+ ['Deload: 20 min easy','—'],
+ ['2 × 125 m, 60 s rest, then 4 × 25 m relaxed','125 m without stopping'],
+ ['150 m, rest, then 100 m, then 250 m attempt','250 m without stopping'],
+ ['Day after the rehearsal: 20 min easy, including 250 m steady','250 m confident'],
+ ['Race day if the race is Sunday 28 Mar (250 m · 20 km · 5 km). If it was Thursday 25 Mar: 15 min easy swim','Race'],
+];
 
 const $ = id => document.getElementById(id);
 const app = $('wk-app');
@@ -526,13 +547,14 @@ function liftSession(key){
   const tierBadge = tier==='great'?(S.dur||'50–65 min'):'35–50 min';
   let h = `<div class="session"><div class="shead"><div><div class="stitle">${esc(D[st.p].name)} · <b>${esc(S.title)}</b></div><div class="sgoal">${esc(S.goal)}</div></div><div class="badges"><span class="badge hi">${tierBadge}</span><span class="badge">${dl?'Deload week':'Pyramid up'}</span>${st.week===12?'<span class="badge hi">Retest week</span>':''}</div></div>`;
   if(S.warn) h += `<div class="note warn">${esc(S.warn)}</div>`;
-  if(tier==='good') h += `<div class="note"><b>Good day:</b> every exercise, one set fewer. Pyramids drop S3 and keep the top set, so you still beat last week.${S.pre||S.post?' Cardio: cut to 10 min or skip.':''}</div>`;
+  if(tier==='good') h += `<div class="note"><b>Good day:</b> every exercise, one set fewer. Pyramids drop S3 and keep the top set, so you still beat last week.${S.pre||S.post?' Extra cardio: cut to 10 min or skip.':''}</div>`;
   if(st.week===12) h += `<div class="note"><b>Retest:</b> on your first session of the week, work up to a new 5RM on squat or bench instead of the top set. Log it in the sheet.</div>`;
   if(S.pre && tier==='great') h += `<div class="block">Before</div><div class="note">${esc(S.pre)}</div>`;
   h += `<div class="block">Session · left column is last week, right column is this week (starts the same; change it if you go heavier or lighter), then the reps you did</div><div id="exList">`;
   h += ex.map((o,n)=>{const e=o.e;return `<div class="ex" data-name="${esc(e[1])}"><div class="num">${String(n+1).padStart(2,'0')}</div><div><div class="en">${esc(e[1])}${e[0]?'<span class="star">★</span>':''}<span class="ep">${esc(e[2])}</span></div><div class="cue">${esc(e[10])}</div></div>${setsHTML(e,tier,key,o.i)}</div>`}).join('');
   h += `</div>`;
-  if(S.post && tier==='great') h += `<div class="block">After</div><div class="note">${esc(S.post)}</div>`;
+  const post = typeof S.post==='function' ? S.post(st.week) : S.post;
+  if(post && tier==='great') h += `<div class="block">After</div><div class="note">${esc(post)}</div>`;
   h += `<div class="logbox"><div><b>Today's top sets</b> (saved to the sheet automatically)<div id="topList" class="toplist"></div></div><div class="row"><button type="button" class="btn" id="copyTop">Copy</button><button type="button" class="btn" id="resetWk">Clear this session</button></div></div>`;
   h += `<div class="note" style="margin-top:14px"><b>Progress rule:</b> not at the top of the range yet, same load +1 rep. Hit the top, add one increment and drop to the bottom of the range. Missed it, repeat. Every set saves to the family sheet automatically.</div></div>`;
   return h;
@@ -596,28 +618,35 @@ function badSession(key){
 function cardioSession(key){
   const ph = phaseOf(st.week), dl = isDeload(st.week), w = st.week, tier = st.tier;
   let title, sub, specs = [], extra = '';
-  if(key==='quality'){
-    title='Run: quality';
-    const P = {1:['6 × 3 min','threshold pace','2 min easy jog between'],2:[w===5?'20 min':w===6?'25 min':'30 min','tempo, comfortably hard','10 min easy either side'],3:['4 × (1 km + station)','race pace','wall balls ×20 / sandbag lunge 20 m / farmer 100 m / row 500 m']}[ph];
-    sub = 'Quality session. Total about 8 to 10 km including warm-up and cool-down.';
-    specs = [['Main set',P[0]],['Effort',P[1]],['Detail',P[2]]];
-    if(dl){sub='Deload: 6 km easy with 4 × 20 s strides.';specs=[['Distance','6 km'],['Effort','Zone 2'],['Strides','4 × 20 s']]}
-    extra = 'Achilles: keep weekly run km under the cap on the Dashboard tab (+10% a week max).';
-  } else if(key==='long'){
-    title='Run: long';
-    sub='Zone 2, conversational. This builds the marathon base.';
-    specs = [['Distance',`${LONG[w-1]} km`],['Effort','Zone 2'],['Fuel','Carbs the night before']];
-    if(dl) sub='Deload week: shorter, still Zone 2.';
-    extra = 'Achilles: stop if pain goes above 3/10, walk home.';
-  } else if(key==='tri'){
-    const brick = w%2===1;
-    title = brick?'Tri cardio: brick':'Tri cardio: swim';
-    const bike=[40,50,60][ph-1], run=[15,20,25][ph-1], swim=[30,35,40][ph-1];
-    if(brick){sub='Bike straight into a run to practise the transition. Alternates weekly with a swim.';specs=[['Bike',`${dl?30:bike} min Zone 2`],['Run',`${dl?10:run} min easy`],['Transition','under 3 min']]}
-    else{sub='Technique first, then steady laps. Alternates weekly with a brick.';specs=[['Total',`${dl?25:swim} min`],['Technique','10 min drills'],['Main set','steady 200 m repeats']]}
+  if(key==='z2'){
+    const m = Z2POST[w-1][2];
+    title='Zone 2 aerobic base (no running)';
+    sub = w<=4 ? 'The main aerobic session of the week. Steady and conversational the whole way.' : 'Repeat Week 3 until the return-to-run plan replaces this session.';
+    specs = [['Duration',`${m} min`],['Bike','125–140 bpm, seated'],['Or swim','easy, breathe every 3']];
+    extra = 'Goal for February: 1 km at 6:30–6:45/km with heart rate under 150. If cycling aggravates the Achilles, swim or use the SkiErg; avoid the rower for now.';
+  } else if(key==='speed'){
+    title='Run: speed';
+    const P = {1:['6 × 400 m','5K effort','90 s walk between'],2:['5 × 800 m','5K effort','2 min jog between'],3:['3 × 1.6 km','race pace','2 min jog between']}[ph];
+    sub = 'Warm up with 10 min easy jog and 4 strides; cool down 5 to 10 min easy.';
+    specs = [['Main set',P[0]],['Effort',P[1]],['Recovery',P[2]]];
+    if(dl){sub='Deload: easy run with a few strides.';specs=[['Run','25 min easy'],['Strides','4 × 20 s'],['Effort','Zone 2']]}
+    if(w===12){sub='Race week. If the race is Thursday 25 Mar, rest today. If it is Sunday 28 Mar, keep it short and sharp.';specs=[['Main set','4 × 200 m'],['Effort','race pace'],['Recovery','2 min walk']]}
+  } else if(key==='sat'){
+    const brick = w%2===0;
+    const run=[[25,30,30,20],[30,35,40,25],[35,40,45,20]][ph-1][(w-1)%4];
+    const bike=[40,50,60][ph-1];
+    if(w===11){title='Race rehearsal';sub='All three, back to back, at easy effort. Practise transitions: lay out bike and run kit like race day.';specs=[['Swim','250 m'],['Bike','45–60 min (≈20 km)'],['Run','15–20 min easy']];}
+    else if(w===12){title='Shakeout';sub='Easy 15 to 20 min spin or jog with 3 short strides. Check the bike, lay out race kit.';specs=[['Duration','15–20 min'],['Effort','easy'],['Kit','pack and check']];}
+    else if(brick){title='Brick: bike then run';sub='Road bike straight into a run, to get the legs used to the change.';specs=[['Bike',`${dl?30:bike} min, Zone 2`],['Run',`${dl?10:[10,15,20][ph-1]} min easy`],['Transition','under 3 min']];}
+    else{title='Run: easy';sub='Conversational pace the whole way; walk breaks are fine.';specs=[['Duration',`${run} min`],['Effort','Zone 2'],['Finish','4 × 20 s strides']];}
+  } else if(key==='swim'){
+    title='Swim';
+    sub = SWIM[w-1][0];
+    specs = [['Milestone',SWIM[w-1][1]],['Stroke','freestyle'],['Rest','breaststroke or wall rest is fine']];
+    extra = 'Target: 250 m freestyle without stopping by Week 10. Many mini triathlons allow a few breaststroke strokes or a rest at the lane rope; check the race rules.';
   }
   if(tier==='bad'){
-    return `<div class="session"><div class="card cardio"><h3>Bad day · ${esc(title)}</h3><p>Swap for a 15 to 20 min easy walk or jog. It still counts as a done day.</p></div>${doneHTML()}</div>`;
+    return `<div class="session"><div class="card cardio"><h3>Bad day · ${esc(title)}</h3><p>Swap for a 15 to 20 min easy walk, spin or swim. It still counts as a done day.</p></div>${doneHTML()}</div>`;
   }
   const goodNote = tier==='good'?'<div class="note"><b>Good day:</b> half the duration, all Zone 2. No intervals.</div>':'';
   return `<div class="session">${goodNote}<div class="card cardio"><h3>${esc(title)}</h3><p>${esc(sub)}</p><div class="specs">${specs.map(s=>`<div class="spec"><div class="k">${esc(s[0])}</div><div class="v">${esc(s[1])}</div></div>`).join('')}</div>${extra?`<p class="mini">${esc(extra)}</p>`:''}</div>${doneHTML()}</div>`;
@@ -629,7 +658,7 @@ function restSession(key){
 }
 
 const PLYO = {
-  prat: ph => ph===1 ? 'A-march 2 × 10 m and ankle rocks ×10/side (no jumping in Phase 1, Achilles)' : 'Pogo hops 2 × 10, broad jump to stick 2 × 3',
+  prat: () => 'A-march 2 × 10 m and ankle rocks ×10/side (no jumping until the Achilles is cleared)',
   louise: () => 'Pogo hops 2 × 10, skater hops 2 × 5/side',
   alpana: () => 'Low-impact: quick step-ups 2 × 10, squat to calf raise 2 × 10',
 };
