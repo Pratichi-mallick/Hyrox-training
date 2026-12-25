@@ -458,7 +458,10 @@ async function pullLogs(person){
     j.rows.forEach(x=>{ const k=`wk-log|${person}|${x.week}|${x.session}|${x.exercise}`; (grouped[k]=grouped[k]||{})[x.set]={w:String(x.load),r:String(x.reps)}; });
     Object.entries(grouped).forEach(([k,v])=>{ let cur={}; try{cur=JSON.parse(store.get(k)||'{}')||{}}catch(e){} store.set(k,JSON.stringify({...cur,...v})); });
     setSync('ok','Synced with sheet');
-    if(st.p===person) renderSession();
+    if(st.p===person){
+      const a=document.activeElement;
+      if(a && a.tagName==='INPUT'){ a.addEventListener('blur',()=>renderSession(),{once:true}); } else renderSession();
+    }
   }catch(e){ setSync('err','Offline: saved on this device'); }
 }
 function dayCtx(){ const d = D[st.p].week[st.day]; return {person:st.p, week:st.week, dayIdx:st.day, dayLabel:d[0], session:d[3]||d[2]}; }
@@ -709,6 +712,13 @@ if(window.parent!==window){
   const sendH=()=>{const h=Math.ceil(app.getBoundingClientRect().height); if(Math.abs(h-lastH)>2){lastH=h; window.parent.postMessage({type:'myworkout-height',h},'*');}};
   new ResizeObserver(sendH).observe(app);
   window.addEventListener('load',sendH); sendH();
+  document.addEventListener('focusin',ev=>{
+    const el=ev.target; if(!el || el.tagName!=='INPUT') return;
+    const r=el.getBoundingClientRect();
+    window.parent.postMessage({type:'myworkout-focus', top:Math.round(r.top+window.scrollY), h:Math.round(r.height)},'*');
+  });
+  document.addEventListener('input',ev=>{ if(ev.target && ev.target.tagName==='INPUT') window.parent.postMessage({type:'myworkout-typing'},'*'); });
+  document.addEventListener('focusout',ev=>{ if(ev.target && ev.target.tagName==='INPUT') window.parent.postMessage({type:'myworkout-blur'},'*'); });
 }
 }
 </script>
