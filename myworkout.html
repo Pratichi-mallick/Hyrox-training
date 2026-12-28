@@ -90,7 +90,10 @@ h1 b{font-weight:500;color:var(--accent)}
 .note b{color:var(--text);font-weight:500}
 .note.warn{background:rgba(240,112,96,.08);border-color:rgba(240,112,96,.25);color:var(--danger)}
 .block{font:12px var(--mono);color:var(--muted);margin:18px 0 8px}
-.ex{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.ex{border-bottom:1px solid var(--border)}
+.ex>summary{display:grid;grid-template-columns:28px minmax(0,1fr) auto 14px;gap:4px 12px;align-items:center;padding:13px 4px 13px 0;min-height:48px}
+.ex .res{font:12px var(--mono);color:var(--muted);text-align:right}.ex .res.ok{color:var(--accent)}
+.exb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:0 4px 16px 40px}
 .ex:last-child{border-bottom:0}
 .num{font:11px var(--mono);color:var(--muted);padding-top:2px}
 .en{font-weight:500;font-size:14px}
@@ -144,11 +147,28 @@ h1 b{font-weight:500;color:var(--accent)}
 .circuit .pt{font:11px var(--mono);color:var(--muted);white-space:nowrap}
 .circuit .add{color:var(--bad);font:11px var(--mono);margin-left:6px}
 .foot{margin-top:20px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:14px}
+/* collapsible sections */
+.fold{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-top:14px}
+.fold>summary,.ex>summary{list-style:none;cursor:pointer}
+.fold>summary::-webkit-details-marker,.ex>summary::-webkit-details-marker{display:none}
+.fold>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 18px;font-weight:500;font-size:15px}
+.fold>summary{justify-content:space-between;white-space:nowrap}.fold>summary .sm{white-space:normal;font-weight:400;font-size:13px;color:var(--muted);margin-left:auto;text-align:right}
+.fold>summary::after,.ex>summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px;flex:none}
+.fold[open]>summary::after,.ex[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.fold>summary:focus-visible,.ex>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fold>.in{padding:0 18px 18px}.fold .label:first-child{margin-top:4px}.fold .banner{background:var(--surface2)}
+.fold .wt{margin:0;padding:0;border:0;background:none}
+.fold p{font-size:13px;color:var(--muted);margin-bottom:10px}.fold p b{color:var(--text);font-weight:500}
+.day em{font:10px var(--mono);color:var(--accent);display:block}.day.today{border-style:dashed;border-color:var(--accent)}
+.fin{padding:16px 18px;display:grid;gap:18px}.fin .btn{min-height:48px;font-size:14px;width:100%;border-color:var(--accent);color:var(--accent)}.fin .btn.on{color:var(--onaccent)}
+.fin label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.fin output{font:14px var(--mono);color:var(--accent)}
+.fin input[type=range]{width:100%;height:32px;accent-color:var(--accent);margin:0;cursor:pointer}
+.scale{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);padding:0 5px}
 @media (max-width:640px){
   .people{grid-template-columns:minmax(0,1fr)}
   .days{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tiers{grid-template-columns:minmax(0,1fr)}
-  .ex{grid-template-columns:22px minmax(0,1fr)}
+  .ex>summary{grid-template-columns:22px minmax(0,1fr) auto 14px}.ex .ep{display:block;margin:2px 0 0}.exb{grid-template-columns:minmax(0,1fr);padding-left:0}
   .ex .sets,.ex .simple{grid-column:1 / -1;align-items:stretch;text-align:left;margin-top:6px}
   .set{display:grid;grid-template-columns:34px 64px 76px 10px 54px;gap:8px}
   .set.nop{grid-template-columns:34px 76px 10px 54px}
@@ -172,8 +192,9 @@ h1 b{font-weight:500;color:var(--accent)}
 
   <div class="people" id="people"></div>
   <div class="pills" id="stats"></div>
-  <div class="wt" id="weight"></div>
+  <details class="fold" data-fold="weight"><summary>Weight <span class="sm" id="wtSum"></span></summary><div class="in"><div class="wt" id="weight"></div></div></details>
 
+  <details class="fold" data-fold="plan"><summary>Today’s plan <span class="sm" id="planSum"></span></summary><div class="in">
   <div class="label">Phase</div>
   <div class="row" id="phases"></div>
   <div class="banner" id="phaseBanner"></div>
@@ -186,10 +207,11 @@ h1 b{font-weight:500;color:var(--accent)}
 
   <div class="label">How is today?</div>
   <div class="tiers" id="tiers"></div>
+  </div></details>
   <div id="warmup"></div>
 
   <div id="session"></div>
-  <p class="foot">Week 1 loads come from your 5RMs; set them by feel at RPE 6 to 7 and overwrite any number. From Week 2 each set shows last week's load beside this week's, which starts the same; whatever you change becomes next week's previous load. Deloads prefill at 60% and the week after a deload builds on the week before it. Every set saves to the family sheet automatically (and on this device if you are offline, sending later).</p>
+  <details class="fold" data-fold="rules"><summary>Progress rule and notes</summary><div class="in"><p><b>Progress rule:</b> not at the top of the range yet, same load +1 rep. Hit the top, add one increment and drop to the bottom of the range. Missed it, repeat.</p><p>Week 1 loads come from your 5RMs; set them by feel at RPE 6 to 7 and overwrite any number. From Week 2 each set shows last week's load beside this week's, which starts the same; whatever you change becomes next week's previous load. Deloads prefill at 60% and the week after a deload builds on the week before it. Every set saves to the family sheet automatically (and on this device if you are offline, sending later).</p></div></details>
 </div>
 </div>
 
@@ -217,7 +239,7 @@ const D = {
   prat:{
     name:'Prat',colour:'#c8f060',desc:'Muscle + definition · injury-free',
     stats:[['Now','79 kg'],['12-wk target','74.5 kg'],['Body fat','25%'],['Height','167 cm'],['Squat 5RM','110 kg'],['Bench 5RM','85 kg'],['Farmer 30 s','32 kg'],['Running','paused in Jan (Achilles)']],
-    week:[['Mon','Push + Z2','lift','push'],['Tue','Lower A','lift','lowerA'],['Wed','Zone 2','cardio','z2'],['Thu','Pull + Z2','lift','pull'],['Fri','Lower B','lift','lowerB'],['Sat','Rest','rest'],['Sun','Full Body','lift','full']],
+    week:[['Mon','Push + Z2','lift','push'],['Tue','Lower A','lift','lowerA'],['Wed','Zone 2','cardio','z2'],['Thu','Pull + Z2','lift','pull'],['Fri','Lower B','lift','lowerB'],['Sat','Full Body','lift','full',{i:6,l:'Sun'}],['Sun','Rest','rest','rest',{i:5,l:'Sat'}]],
     s:{
       push:{title:'Push',goal:'Chest, shoulders and triceps: bench and shoulder press lead, then incline, delts and arms.',post:w=>`After: ${Z2POST[w-1][0]} Zone 2 bike, 125–140 bpm, seated, easy gears.`,ex:[
         [1,'Barbell bench press','Push (horizontal)','P','kg',10,12,80,2.5,4,'2 s down, drive up fast. Feet planted.'],
@@ -382,12 +404,13 @@ const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},
 const phaseOf = w => w<=4?1:w<=8?2:3;
 const isDeload = w => w===4||w===8;
 
-function todayDefaults(){
-  const start = new Date(2027,0,4), now = new Date();
-  const diff = Math.floor((now - start)/86400000);
-  if(diff<0||diff>=84) return {week:1,day:0};
-  return {week:Math.floor(diff/7)+1, day:diff%7};
-}
+const START = Date.UTC(2027,0,4);
+const dayNo = () => { const n=new Date(); return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-START)/86400000); };
+// The day always follows the real weekday; before the block starts it stays on Week 1 for practice
+function todayDefaults(){ const d=dayNo(); return {week:Math.min(12,Math.max(1,Math.floor(d/7)+1)), day:((d%7)+7)%7}; }
+const dateOf = (w,d) => new Date(START+((w-1)*7+d)*86400000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+// Open or closed sections, remembered on this device
+document.querySelectorAll('[data-fold]').forEach(e=>{ e.open=store.get('wk-fold-'+e.dataset.fold)==='1'; e.addEventListener('toggle',()=>{ store.set('wk-fold-'+e.dataset.fold,e.open?'1':'0'); if(e.dataset.fold==='weight'&&e.open) renderWeight(); }); });
 const t0 = todayDefaults();
 const hashP = (location.hash||'').slice(1);
 let st = {p: D[hashP]?hashP:(D[store.get('wk-person')]?store.get('wk-person'):'prat'), week:t0.week, day:t0.day, tier:'great'};
@@ -418,6 +441,7 @@ function renderWeight(){
   const cur = pts.find(q=>q[0]===st.week), last = pts[pts.length-1];
   const diff = last ? Math.round((last[1]-start)*10)/10 : 0;
   const all = [start,target,...pts.map(q=>q[1])], lo = Math.floor(Math.min(...all)-1), hi = Math.ceil(Math.max(...all)+1);
+  $('wtSum').textContent = `${last?fmt(last[1]):fmt(start)} kg${cur?'':' · Week '+st.week+' not logged'}`;
   $('weight').innerHTML = `<div><div class="big">${last?fmt(last[1]):fmt(start)} kg</div><div class="sub">${last?`Week ${last[0]} · ${diff===0?'no change':Math.abs(diff)+' kg '+(diff<0?'down':'up')} from ${fmt(start)} kg`:'Starting weight. No weigh-in logged yet.'}</div>
     <label for="wtIn">Week ${st.week} weigh-in (kg)</label><div class="in"><input id="wtIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" value="${cur?cur[1]:''}"><button type="button" class="btn on" id="wtSave">Save</button></div></div>
     <svg id="wtSvg" role="img" aria-label="Weight by week, with the 12-week target"></svg>`;
@@ -456,7 +480,7 @@ function renderWeeks(){
   $('weeks').querySelectorAll('.btn').forEach(b=>b.onclick=()=>{st.week=+b.dataset.w;render()});
 }
 function renderDays(){
-  $('days').innerHTML = D[st.p].week.map((d,i)=>`<button type="button" class="day k-${d[2]} ${i===st.day?'on':''}" data-d="${i}"><b>${d[0]}</b><span>${esc(d[1])}</span><div class="dot"></div></button>`).join('');
+  $('days').innerHTML = D[st.p].week.map((d,i)=>`<button type="button" class="day k-${d[2]} ${i===st.day?'on':''} ${(st.week-1)*7+i===dayNo()?'today':''}" data-d="${i}"><b>${d[0]}</b><em>${dateOf(st.week,i)}</em><span>${esc(d[1])}</span><div class="dot"></div></button>`).join('');
   $('days').querySelectorAll('.day').forEach(b=>b.onclick=()=>{st.day=+b.dataset.d;render()});
 }
 function renderTiers(){
@@ -464,7 +488,7 @@ function renderTiers(){
   $('tiers').parentElement && ($('tiers').style.display = kind==='rest'?'none':'grid');
   $('tiers').previousElementSibling.style.display = kind==='rest'?'none':'block';
   $('tiers').innerHTML = Object.entries(TIERS).map(([k,v])=>`<button type="button" class="tier ${k} ${k===st.tier?'on':''}" data-t="${k}"><b>${v.t}</b><span>${v.d}</span></button>`).join('');
-  $('tiers').querySelectorAll('.tier').forEach(b=>b.onclick=()=>{st.tier=b.dataset.t;renderTiers();renderSession()});
+  $('tiers').querySelectorAll('.tier').forEach(b=>b.onclick=()=>{st.tier=b.dataset.t;renderTiers();renderPlanSum();renderSession()});
 }
 
 // ---- Sync with the Google Sheet (Apps Script web app) ----
@@ -506,7 +530,7 @@ async function pullLogs(person){
     }
   }catch(e){ setSync('err','Offline: saved on this device'); }
 }
-function dayCtx(){ const d = D[st.p].week[st.day]; return {person:st.p, week:st.week, dayIdx:st.day, dayLabel:d[0], session:d[3]||d[2]}; }
+function dayCtx(){ const d = D[st.p].week[st.day]; const m = d[4]||{i:st.day,l:d[0]}; /* the sheet still keeps Full Body in its Sunday column */ return {person:st.p, week:st.week, dayIdx:m.i, dayLabel:m.l, session:d[3]||d[2]}; }
 
 // ---- Set logging (saved in this browser) ----
 const LK = (w,key,name) => `wk-log|${st.p}|${w}|${key}|${name}`;
@@ -596,30 +620,40 @@ function liftSession(key){
   if(st.week===12) h += `<div class="note"><b>Retest:</b> on your first session of the week, work up to a new 5RM on squat or bench instead of the top set. Log it in the sheet.</div>`;
   if(S.pre && tier==='great') h += `<div class="block">Before</div><div class="note">${esc(S.pre)}</div>`;
   h += `<div class="block">Session · left column is last week, right column is this week (starts the same; change it if you go heavier or lighter), then the reps you did</div><div id="exList">`;
-  h += ex.map((o,n)=>{const e=o.e;return `<div class="ex" data-name="${esc(e[1])}"><div class="num">${String(n+1).padStart(2,'0')}</div><div><div class="en">${esc(e[1])}${e[0]?'<span class="star">★</span>':''}<span class="ep">${esc(e[2])}</span></div><div class="cue">${esc(e[10])}</div></div>${setsHTML(e,tier,key,o.i)}</div>`}).join('');
+  h += ex.map((o,n)=>{const e=o.e;return `<details class="ex" data-name="${esc(e[1])}"><summary><span class="num">${String(n+1).padStart(2,'0')}</span><span class="en">${esc(e[1])}${e[0]?'<span class="star">★</span>':''}<span class="ep">${esc(e[2])}</span></span><span class="res"></span></summary><div class="exb"><div class="cue">${esc(e[10])}</div>${setsHTML(e,tier,key,o.i)}</div></details>`}).join('');
   h += `</div>`;
   const post = typeof S.post==='function' ? S.post(st.week) : S.post;
   if(post && tier==='great') h += `<div class="block">After</div><div class="note">${esc(post)}</div>`;
-  h += `<div class="logbox"><div><b>Today's top sets</b> (saved to the sheet automatically)<div id="topList" class="toplist"></div></div><div class="row"><button type="button" class="btn" id="copyTop">Copy</button><button type="button" class="btn" id="resetWk">Clear this session</button></div></div>`;
-  h += `<div class="note" style="margin-top:14px"><b>Progress rule:</b> not at the top of the range yet, same load +1 rep. Hit the top, add one increment and drop to the bottom of the range. Missed it, repeat. Every set saves to the family sheet automatically.</div></div>`;
+  h += `<details class="fold" id="topFold" open><summary>Today’s top sets <span class="sm" id="topSum"></span></summary><div class="in"><div id="topList" class="toplist"></div><div class="row" style="margin-top:12px"><button type="button" class="btn" id="copyTop">Copy</button><button type="button" class="btn" id="resetWk">Clear this session</button></div></div></details>${doneHTML()}`;
+  h += `</div>`;
   return h;
 }
 
+const OPEN = {};
 function bindLift(key){
   const S = D[st.p].s[key];
   const list = $('exList'); if(!list) return;
   const refreshTop = () => {
     const lines = [];
     list.querySelectorAll('.ex').forEach(exEl=>{
-      const sets = [...exEl.querySelectorAll('.set:not(.shd)')];
-      if(!sets.length) return;
+      const sets = [...exEl.querySelectorAll('.set:not(.shd)')], res = exEl.querySelector('.res');
+      if(!sets.length){ res.textContent = (exEl.querySelector('.simple b')||{}).textContent||''; return; }
+      const nDone = sets.filter(x=>x.querySelector('[data-f=r]').value!=='').length;
+      res.textContent = nDone===sets.length?'Done':`${nDone}/${sets.length} sets`; res.classList.toggle('ok',nDone===sets.length);
       const last = sets[sets.length-1];
       const w = last.querySelector('[data-f=w]').value, r = last.querySelector('[data-f=r]').value;
       if(w!==''&&r!=='') lines.push(`${exEl.dataset.name}: ${w} × ${r}`);
     });
     $('topList').innerHTML = lines.length ? lines.map(l=>`<div>${esc(l)}</div>`).join('') : '<div>Fill in reps on your last set and it appears here.</div>';
+    $('topSum').textContent = lines.length?`${lines.length} logged`:'';
     return lines;
   };
+  // Keep what you opened; on a fresh session open the first exercise that still has sets to do
+  const OK = `${st.p}|${st.week}|${st.day}|${st.tier}`; const mem = OPEN[OK];
+  const exs = [...list.querySelectorAll('.ex')];
+  if(mem) exs.forEach(x=>x.open=mem.has(x.dataset.name));
+  else { const f = exs.find(x=>[...x.querySelectorAll('[data-f=r]')].some(i=>i.value==='')); if(f) f.open=true; }
+  exs.forEach(x=>x.querySelector('summary').addEventListener('click',()=>setTimeout(()=>{ OPEN[OK] = new Set(exs.filter(y=>y.open).map(y=>y.dataset.name)); })));
   list.addEventListener('input', ev=>{
     const inp = ev.target; if(!inp.matches('input')) return;
     const exEl = inp.closest('.ex'), name = exEl.dataset.name;
@@ -657,7 +691,7 @@ function badSession(key){
   return `<div class="session"><div class="shead"><div><div class="stitle">Bad day · <b>${esc(B.title)}</b></div><div class="sgoal">No gym, no overload. Just move every pattern. This still counts as a done day.</div></div><div class="badges"><span class="badge hi">10–15 min</span><span class="badge">3 rounds · 40 s on / 20 s off</span></div></div>
   <div class="card bad"><h3>Home circuit</h3><p>Use a backpack or two filled shopping bags for load. Carries are a standing hold: no walking with load indoors.</p><ol class="circuit">${items}</ol></div>
   ${prat?`<div class="note" style="margin-top:14px"><b>Busy-day option:</b> 12 min EMOM. Each minute: push-up ×12, tempo squat ×15, reverse lunge ×8/side, backpack row ×12. Cycle 3 times.</div>`:`<div class="note" style="margin-top:14px"><b>Period-day version:</b> same moves at a slower tempo, skip anything lying face-down if it's uncomfortable. If energy is very low, a 15 min walk plus 5 min mobility counts instead.</div>`}
-  <div class="note"><b>Log it:</b> tap below and the day is marked "Bad" in your floor tracker. Your lift progression pauses and picks up from your last top set.</div>${doneHTML()}</div>`;
+  <div class="note"><b>Log it:</b> tap below and the day counts as "Bad" in your floor tracker. Your lift progression pauses and picks up from your last top set.</div>${doneHTML()}</div>`;
 }
 
 function cardioSession(key){
@@ -720,13 +754,30 @@ function renderWarmup(){
   el.innerHTML = `<div class="warm"><b>Before you start: warm-up, 10 to 15 min</b><ol>${steps.map(s=>`<li><span>${esc(s[0])}</span>${esc(s[1])}</li>`).join('')}</ol></div>`;
 }
 const DK = () => `wk-done|${st.p}|${st.week}|${st.day}`;
+// ---- Finish: confirm the session and log energy. Both go to the Set Log; My 2027 Targets reads the confirmation ----
+const CF = 'Training confirmed', EN = 'Energy level';
+const sKey = () => { const d = D[st.p].week[st.day]; return d[3]||d[2]; };
+const isConf = () => { const o = loadLog(st.week,sKey(),CF); return !!(o&&o.Done&&String(o.Done.r)==='1'); };
+const energy = () => { const o = loadLog(st.week,sKey(),EN), v = o&&o['0 to 5'] ? o['0 to 5'].w : ''; return v===''||v==null?null:+v; };
+const EW = ['Empty','Very low','Low','OK','Good','Full of energy'];
 function doneHTML(){
-  const t = TIERS[st.tier].t.split(' ')[0], was = store.get(DK());
-  return `<div class="done"><button type="button" class="btn ${was?'on':''}" id="markDone">${was?`Logged as ${esc(was)}`:`Mark today done (${t})`}</button><span>Also log cardio details on the Cardio Log tab.</span></div>`;
+  const c = isConf(), e = energy();
+  return `<div class="fold fin"><button type="button" class="btn ${c?'on':''}" id="markDone" aria-pressed="${c}">${c?'Training confirmed ✓':'Confirm training completed'}</button>
+    <div><label for="enIn"><span>Energy level</span><output id="enOut">${e==null?'Slide to set':e+' · '+EW[e]}</output></label><input type="range" id="enIn" min="0" max="5" step="1" value="${e==null?0:e}"><div class="scale" aria-hidden="true">${[0,1,2,3,4,5].map(n=>`<span>${n}</span>`).join('')}</div></div></div>`;
 }
 function bindDone(){
   const b = $('markDone'); if(!b) return;
-  b.onclick = () => { const t = TIERS[st.tier].t.split(' ')[0]; store.set(DK(),t); post({...dayCtx(), action:'tier', tier:t}); b.classList.add('on'); b.textContent=`Logged as ${t}`; };
+  const one = (name,k,w,r) => ({...dayCtx(), action:'sets', tier:TIERS[st.tier].t.split(' ')[0], exercise:name, sets:[{k,w,r}], top:null});
+  b.onclick = async () => {
+    const on = !isConf(), t = TIERS[st.tier].t.split(' ')[0], p = one(CF,'Done','',on?'1':''), tp = {...dayCtx(), action:'tier', tier:t};
+    saveLog(st.week,sKey(),CF,{Done:{w:'',r:on?'1':''}}); store.set(DK(),on?t:'');
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.textContent = on?'Training confirmed ✓':'Confirm training completed';
+    await post(p); if(on) await post(tp);
+  };
+  const r = $('enIn'), out = () => { $('enOut').textContent = `${r.value} · ${EW[r.value]}`; };
+  r.oninput = out;
+  const save = () => { out(); saveLog(st.week,sKey(),EN,{'0 to 5':{w:r.value,r:''}}); queuePush(one(EN,'0 to 5',r.value,'')); };
+  r.onchange = save; r.onclick = save;
 }
 function renderSession(){
   renderWarmup();
@@ -740,9 +791,13 @@ function renderSession(){
   bindDone();
 }
 
+function renderPlanSum(){ const d = D[st.p].week[st.day]; $('planSum').textContent = `Wk ${st.week} · ${d[0]} ${dateOf(st.week,st.day)} · ${d[1]}${d[2]==='rest'?'':' · '+TIERS[st.tier].t}`; }
+// A page left open overnight moves on to the new day
+let shown = dayNo();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && dayNo()!==shown){ shown=dayNo(); const t=todayDefaults(); st.week=t.week; st.day=t.day; st.tier='great'; render(); pullLogs(st.p); } });
 function render(){
   app.className = app.className.replace(/p-\w+/,'p-'+st.p);
-  renderPeople();renderStats();renderWeight();renderPhases();renderWeeks();renderDays();renderTiers();renderSession();
+  renderPeople();renderStats();renderWeight();renderPhases();renderWeeks();renderDays();renderTiers();renderPlanSum();renderSession();
 }
 window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(D[k]){st.p=k;render()}});
 render();
@@ -755,7 +810,7 @@ if(window.parent!==window){
   new ResizeObserver(sendH).observe(app);
   window.addEventListener('load',sendH); sendH();
   document.addEventListener('focusin',ev=>{
-    const el=ev.target; if(!el || el.tagName!=='INPUT') return;
+    const el=ev.target; if(!el || el.tagName!=='INPUT' || el.type==='range') return;
     const r=el.getBoundingClientRect();
     window.parent.postMessage({type:'myworkout-focus', top:Math.round(r.top+window.scrollY), h:Math.round(r.height)},'*');
   });
