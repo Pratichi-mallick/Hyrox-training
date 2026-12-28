@@ -31,6 +31,12 @@
 .toggle button.on{background:var(--surface2);color:var(--text)}
 .sheet{font:12px var(--mono);color:var(--accent);text-decoration:none;border:1px solid var(--border2);padding:7px 14px;border-radius:20px}
 .sheet:hover{border-color:var(--accent)}
+.wt{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin:18px 0 6px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px 24px;align-items:center}
+.wt .big{font-size:30px;font-weight:300;line-height:1.1}.wt .sub{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.wt label{display:block;font:12px var(--mono);color:var(--muted);margin-bottom:6px}
+.wt .in{display:flex;gap:8px}.wt input{width:96px;min-height:44px;font:16px var(--mono);padding:0 10px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:8px}
+.wt .in .btn{min-height:44px}.wt svg{display:block;width:100%;height:190px;overflow:visible}.wt svg text{font:12px var(--mono);fill:var(--muted)}
+@media(max-width:640px){.wt{grid-template-columns:minmax(0,1fr)}}
 .eyebrow{font:12px var(--mono);color:var(--accent);margin-bottom:8px}
 h1{font-size:clamp(28px,4.5vw,40px);font-weight:300;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
 h1 b{font-weight:500;color:var(--accent)}
@@ -166,6 +172,7 @@ h1 b{font-weight:500;color:var(--accent)}
 
   <div class="people" id="people"></div>
   <div class="pills" id="stats"></div>
+  <div class="wt" id="weight"></div>
 
   <div class="label">Phase</div>
   <div class="row" id="phases"></div>
@@ -401,6 +408,41 @@ function renderPeople(){
 function renderStats(){
   $('stats').innerHTML = D[st.p].stats.map(([k,v])=>`<span class="pill">${esc(k)}: <b>${esc(v)}</b></span>`).join('');
 }
+// ---- Weekly weight: one weigh-in per week, saved to the Set Log like any other set ----
+const BW = 'Body weight';
+const statNum = k => { const x = D[st.p].stats.find(a=>a[0]===k); return x ? parseFloat(x[1]) : null; };
+function renderWeight(){
+  const start = statNum('Now'), target = statNum('12-wk target');
+  const pts = [];
+  for(let w=1;w<=12;w++){ const o = loadLog(w,'body',BW), v = o&&o.kg ? parseFloat(o.kg.w) : NaN; if(v>0) pts.push([w,v]); }
+  const cur = pts.find(q=>q[0]===st.week), last = pts[pts.length-1];
+  const diff = last ? Math.round((last[1]-start)*10)/10 : 0;
+  const all = [start,target,...pts.map(q=>q[1])], lo = Math.floor(Math.min(...all)-1), hi = Math.ceil(Math.max(...all)+1);
+  $('weight').innerHTML = `<div><div class="big">${last?fmt(last[1]):fmt(start)} kg</div><div class="sub">${last?`Week ${last[0]} · ${diff===0?'no change':Math.abs(diff)+' kg '+(diff<0?'down':'up')} from ${fmt(start)} kg`:'Starting weight. No weigh-in logged yet.'}</div>
+    <label for="wtIn">Week ${st.week} weigh-in (kg)</label><div class="in"><input id="wtIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" value="${cur?cur[1]:''}"><button type="button" class="btn on" id="wtSave">Save</button></div></div>
+    <svg id="wtSvg" role="img" aria-label="Weight by week, with the 12-week target"></svg>`;
+  const svg = $('wtSvg'), W = Math.max(svg.clientWidth,260), H = 190, L = 34, R = 10, T = 12, B = 26;
+  const x = w => L+(W-L-R)*w/12, y = v => T+(H-T-B)*(hi-v)/(hi-lo);
+  const step = hi-lo>12?4:hi-lo>6?2:1; let g='';
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step) g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  [0,4,8,12].forEach(w=>g += `<text x="${x(w)}" y="${H-6}" text-anchor="${w===12?'end':'middle'}">${w?'Wk '+w:'Start'}</text>`);
+  const line = [[0,start],...pts];
+  g += `<line x1="${x(0)}" y1="${y(start)}" x2="${x(12)}" y2="${y(target)}" stroke="var(--muted)" stroke-dasharray="4 5"/><text x="${x(12)}" y="${y(target)+16}" text-anchor="end">target ${fmt(target)}</text>`;
+  if(pts.length) g += `<polyline points="${line.map(q=>x(q[0])+','+y(q[1])).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g += line.map(q=>`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${q[0]===st.week?5.5:4}" fill="var(--accent)"/>`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML = g;
+  const save = async () => {
+    const v = parseFloat($('wtIn').value);
+    if(!(v>=30 && v<=250)){ $('wtSave').textContent='Enter kg'; setTimeout(()=>{const b=$('wtSave'); if(b) b.textContent='Save'},1500); return; }
+    const kg = String(Math.round(v*10)/10);
+    saveLog(st.week,'body',BW,{kg:{w:kg,r:''}});
+    const p = {person:st.p, week:st.week, dayIdx:0, dayLabel:'Mon', session:'body', action:'sets', tier:'', exercise:BW, sets:[{k:'kg',w:kg,r:''}], top:null};
+    renderWeight(); await post(p);
+  };
+  $('wtSave').onclick = save;
+  $('wtIn').onkeydown = ev => { if(ev.key==='Enter') save(); };
+}
+window.addEventListener('resize',()=>{ if(document.activeElement!==$('wtIn')) renderWeight(); });
 function renderPhases(){
   const ph = phaseOf(st.week);
   $('phases').innerHTML = PHASES.map(p=>`<button type="button" class="btn ${p.n===ph?'on':''}" data-ph="${p.n}">Phase ${p.n}: ${p.name} (Wk ${p.weeks[0]}–${p.weeks[3]})</button>`).join('');
@@ -460,7 +502,7 @@ async function pullLogs(person){
     setSync('ok','Synced with sheet');
     if(st.p===person){
       const a=document.activeElement;
-      if(a && a.tagName==='INPUT'){ a.addEventListener('blur',()=>renderSession(),{once:true}); } else renderSession();
+      if(a && a.tagName==='INPUT'){ a.addEventListener('blur',()=>setTimeout(()=>{ renderSession(); if(!$('weight').contains(document.activeElement)) renderWeight(); }),{once:true}); } else { renderSession(); renderWeight(); }
     }
   }catch(e){ setSync('err','Offline: saved on this device'); }
 }
@@ -700,7 +742,7 @@ function renderSession(){
 
 function render(){
   app.className = app.className.replace(/p-\w+/,'p-'+st.p);
-  renderPeople();renderStats();renderPhases();renderWeeks();renderDays();renderTiers();renderSession();
+  renderPeople();renderStats();renderWeight();renderPhases();renderWeeks();renderDays();renderTiers();renderSession();
 }
 window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(D[k]){st.p=k;render()}});
 render();
