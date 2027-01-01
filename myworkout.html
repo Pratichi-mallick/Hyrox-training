@@ -173,6 +173,7 @@ h1 b{font-weight:500;color:var(--accent)}
   .set{display:grid;grid-template-columns:34px 64px 76px 10px 54px;gap:8px}
   .set.nop{grid-template-columns:34px 76px 10px 54px}
 }
+#passForm{display:block;margin:0 0 24px}#passForm[hidden]{display:none}#passForm label{display:block;margin-bottom:6px}#passForm .sub{margin:8px 0 0}
 </style>
 </head>
 <body style="margin:0">
@@ -183,8 +184,15 @@ h1 b{font-weight:500;color:var(--accent)}
       <button type="button" id="mLight">Light</button><button type="button" id="mDark" class="on">Dark</button>
     </div>
     <span class="sync" id="syncPill" data-s="local">Saved on this device</span>
+    <button type="button" class="btn" id="passBtn" aria-expanded="false" aria-controls="passForm">Passcode</button>
     <a class="sheet" id="sheetLink" href="#" target="_blank" rel="noopener">Log progress in the sheet ↗</a>
   </div>
+
+  <form id="passForm" class="wt" hidden>
+    <label for="passIn">Family passcode, to sync with the sheet</label>
+    <div class="in"><input id="passIn" type="password" autocomplete="current-password" style="width:100%;max-width:340px"><button class="btn on">Save</button></div>
+    <div class="sub" id="passMsg" role="status">Asked once on each device. Until then, logs stay on this device and sync later.</div>
+  </form>
 
   <div class="eyebrow">12-week block · 4 Jan to 28 Mar 2027</div>
   <h1>Raise the <b>floor</b>.<br>Train on every kind of day.</h1>
@@ -218,7 +226,7 @@ h1 b{font-weight:500;color:var(--accent)}
 <script>
 {
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1DRhOuKhcFLn_8HINpq17-aeaq2a-RFuJUVchnJCufcg/edit?usp=sharing';
-const SYNC = { url: 'https://script.google.com/macros/s/AKfycby_wgehAPOolybcpJGw_PbDelJy0WeOfqDtwni3k7zg4tKeVk1V3BETq-9ydhnlz7kE/exec', token: 'Let-get-fit-togehter-as-a-family' };
+const SYNC = { url: 'https://script.google.com/macros/s/AKfycby_wgehAPOolybcpJGw_PbDelJy0WeOfqDtwni3k7zg4tKeVk1V3BETq-9ydhnlz7kE/exec' }; // the family passcode is never stored here: each device asks for it once
 
 const PHASES = [
   {n:1,name:'Foundation',weeks:[1,2,3,4],desc:'Learn the ramp. Top set 10 to 12 reps at about 70% of your 5RM. Week 4 is a deload.',f:1},
@@ -238,7 +246,7 @@ const WARM = 'Warm-up, 6 min: 3 min easy cardio, then 2 rounds of world\'s great
 const D = {
   prat:{
     name:'Prat',colour:'#c8f060',desc:'Muscle + definition · injury-free',
-    stats:[['Now','81.7 kg'],['12-wk target','72.5 kg'],['Body fat','25%'],['Height','167 cm'],['Squat 5RM','110 kg'],['Bench 5RM','85 kg'],['Farmer 30 s','32 kg'],['Running','paused in Jan (Achilles)']],
+    stats:[['Squat 5RM','110 kg'],['Bench 5RM','85 kg'],['Farmer 30 s','32 kg']],
     week:[['Mon','Push + Z2','lift','push'],['Tue','Lower A','lift','lowerA'],['Wed','Zone 2','cardio','z2'],['Thu','Pull + Z2','lift','pull'],['Fri','Lower B','lift','lowerB'],['Sat','Full Body','lift','full',{i:6,l:'Sun'}],['Sun','Rest','rest','rest',{i:5,l:'Sat'}]],
     s:{
       push:{title:'Push',goal:'Chest, shoulders and triceps: bench and shoulder press lead, then incline, delts and arms.',post:w=>`After: ${Z2POST[w-1][0]} Zone 2 bike, 125–140 bpm, seated, easy gears.`,ex:[
@@ -289,7 +297,7 @@ const D = {
   },
   louise:{
     name:'Louise',colour:'#8bdfb0',desc:'Strength + mini triathlon (25/28 Mar)',
-    stats:[['Now','72 kg'],['12-wk target','67.5 kg'],['Body fat','28%'],['Height','165 cm'],['Squat 5RM','70 kg'],['Bench 5RM','40 kg'],['Race','250 m swim · 20 km bike · 5 km run'],['Swim now','50 m freestyle']],
+    stats:[['Squat 5RM','70 kg'],['Bench 5RM','40 kg'],['Race','250 m swim · 20 km bike · 5 km run'],['Swim now','50 m freestyle']],
     week:[['Mon','Lower','lift','lower'],['Tue','Push','lift','push'],['Wed','Run: speed','cardio','speed'],['Thu','Pull + swim','lift','pull'],['Fri','Rest','rest'],['Sat','Run / brick','cardio','sat'],['Sun','Swim','cardio','swim']],
     s:{
       lower:{title:'Lower',goal:'Strong legs and hips for the bike and run, with calf and shin durability.',ex:[
@@ -324,7 +332,7 @@ const D = {
   },
   alpana:{
     name:'Alpana',colour:'#f0c060',desc:'Lean + strong · health and mobility',
-    stats:[['Now','69 kg'],['12-wk target','64.5 kg'],['Body fat','35%'],['Height','155 cm'],['Squat 5RM','40 kg'],['Bench 5RM','30 kg'],['Farmer 30 s','16 kg'],['Walk/run','10 km/wk']],
+    stats:[['Squat 5RM','40 kg'],['Bench 5RM','30 kg'],['Farmer 30 s','16 kg'],['Walk/run','10 km/wk']],
     week:[['Mon','Upper','lift','upper'],['Tue','Lower','lift','lower'],['Wed','Rest','rest'],['Thu','Full Body A','lift','fullA'],['Fri','Full Body B','lift','fullB'],['Sat','Rest','rest'],['Sun','Rest / walk','rest','walk']],
     s:{
       upper:{title:'Upper',goal:'Push, pull and posture, with a carry to finish.',post:'After: 15 to 20 min incline walk, Zone 2.',ex:[
@@ -433,28 +441,33 @@ function renderStats(){
 }
 // ---- Weekly weight: one weigh-in per week, saved to the Set Log like any other set ----
 const BW = 'Body weight';
-const statNum = k => { const x = D[st.p].stats.find(a=>a[0]===k); return x ? parseFloat(x[1]) : null; };
+// Start and target weight are private: kept on this device, never in this file
+const bodyNum = k => { const v = parseFloat(store.get(`wk-body|${st.p}|${k}`)); return v>0 ? v : null; };
 function renderWeight(){
-  const start = statNum('Now'), target = statNum('12-wk target');
-  const pts = [];
+  const target = bodyNum('target'), pts = [];
   for(let w=1;w<=12;w++){ const o = loadLog(w,'body',BW), v = o&&o.kg ? parseFloat(o.kg.w) : NaN; if(v>0) pts.push([w,v]); }
   const cur = pts.find(q=>q[0]===st.week), last = pts[pts.length-1];
-  const diff = last ? Math.round((last[1]-start)*10)/10 : 0;
-  const all = [start,target,...pts.map(q=>q[1])], lo = Math.floor(Math.min(...all)-1), hi = Math.ceil(Math.max(...all)+1);
-  $('wtSum').textContent = `${last?fmt(last[1]):fmt(start)} kg${cur?'':' · Week '+st.week+' not logged'}`;
-  $('weight').innerHTML = `<div><div class="big">${last?fmt(last[1]):fmt(start)} kg</div><div class="sub">${last?`Week ${last[0]} · ${diff===0?'no change':Math.abs(diff)+' kg '+(diff<0?'down':'up')} from ${fmt(start)} kg`:'Starting weight. No weigh-in logged yet.'}</div>
-    <label for="wtIn">Week ${st.week} weigh-in (kg)</label><div class="in"><input id="wtIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" value="${cur?cur[1]:''}"><button type="button" class="btn on" id="wtSave">Save</button></div></div>
+  const start = bodyNum('start') || (pts[0] ? pts[0][1] : null), now = last ? last[1] : start;
+  const diff = last && start ? Math.round((last[1]-start)*10)/10 : 0;
+  const all = [start,target,...pts.map(q=>q[1])].filter(v=>v>0), lo = Math.floor(Math.min(...all)-1), hi = Math.ceil(Math.max(...all)+1);
+  $('wtSum').textContent = `${now?fmt(now)+' kg · ':''}${cur?'Week '+st.week+' logged':'Week '+st.week+' not logged'}`;
+  $('weight').innerHTML = `<div><div class="big">${now?fmt(now)+' kg':'No weight yet'}</div><div class="sub">${last?`Week ${last[0]} · ${diff===0?'no change':Math.abs(diff)+' kg '+(diff<0?'down':'up')} from ${fmt(start)} kg`:start?'Starting weight. No weigh-in logged yet.':'Log a weigh-in to start the chart.'}</div>
+    <label for="wtIn">Week ${st.week} weigh-in (kg)</label><div class="in"><input id="wtIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" value="${cur?cur[1]:''}"><button type="button" class="btn on" id="wtSave">Save</button></div>
+    <label for="wtStart" style="margin-top:12px;display:block">Start and target (kg), kept on this device only</label><div class="in"><input id="wtStart" type="number" inputmode="decimal" step="0.1" aria-label="Start weight in kg" placeholder="Start" value="${bodyNum('start')||''}"><input id="wtTarget" type="number" inputmode="decimal" step="0.1" aria-label="Target weight in kg" placeholder="Target" value="${target||''}"></div></div>
     <svg id="wtSvg" role="img" aria-label="Weight by week, with the 12-week target"></svg>`;
+  [['wtStart','start'],['wtTarget','target']].forEach(([id,k])=>$(id).onchange=ev=>{ const v=parseFloat(ev.target.value); store.set(`wk-body|${st.p}|${k}`, v>=30&&v<=250?String(v):''); renderWeight(); });
   const svg = $('wtSvg'), W = Math.max(svg.clientWidth,260), H = 190, L = 34, R = 10, T = 12, B = 26;
   const x = w => L+(W-L-R)*w/12, y = v => T+(H-T-B)*(hi-v)/(hi-lo);
+  if(all.length){
   const step = hi-lo>12?4:hi-lo>6?2:1; let g='';
   for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step) g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
   [0,4,8,12].forEach(w=>g += `<text x="${x(w)}" y="${H-6}" text-anchor="${w===12?'end':'middle'}">${w?'Wk '+w:'Start'}</text>`);
-  const line = [[0,start],...pts];
-  g += `<line x1="${x(0)}" y1="${y(start)}" x2="${x(12)}" y2="${y(target)}" stroke="var(--muted)" stroke-dasharray="4 5"/><text x="${x(12)}" y="${y(target)+16}" text-anchor="end">target ${fmt(target)}</text>`;
+  const line = bodyNum('start') ? [[0,start],...pts] : pts;
+  if(target) g += `<line x1="${x(0)}" y1="${y(start)}" x2="${x(12)}" y2="${y(target)}" stroke="var(--muted)" stroke-dasharray="4 5"/><text x="${x(12)}" y="${y(target)+16}" text-anchor="end">target ${fmt(target)}</text>`;
   if(pts.length) g += `<polyline points="${line.map(q=>x(q[0])+','+y(q[1])).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
   g += line.map(q=>`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${q[0]===st.week?5.5:4}" fill="var(--accent)"/>`).join('');
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML = g;
+  }
   const save = async () => {
     const v = parseFloat($('wtIn').value);
     if(!(v>=30 && v<=250)){ $('wtSave').textContent='Enter kg'; setTimeout(()=>{const b=$('wtSave'); if(b) b.textContent='Save'},1500); return; }
@@ -466,7 +479,7 @@ function renderWeight(){
   $('wtSave').onclick = save;
   $('wtIn').onkeydown = ev => { if(ev.key==='Enter') save(); };
 }
-window.addEventListener('resize',()=>{ if(document.activeElement!==$('wtIn')) renderWeight(); });
+window.addEventListener('resize',()=>{ if(!$('weight').contains(document.activeElement)) renderWeight(); });
 function renderPhases(){
   const ph = phaseOf(st.week);
   $('phases').innerHTML = PHASES.map(p=>`<button type="button" class="btn ${p.n===ph?'on':''}" data-ph="${p.n}">Phase ${p.n}: ${p.name} (Wk ${p.weeks[0]}–${p.weeks[3]})</button>`).join('');
@@ -492,34 +505,47 @@ function renderTiers(){
 }
 
 // ---- Sync with the Google Sheet (Apps Script web app) ----
+const pass = () => store.get('wk-pass')||'';
+function showPass(open,msg){ $('passForm').hidden=!open; $('passBtn').setAttribute('aria-expanded',open); if(msg) $('passMsg').textContent=msg; }
+$('passBtn').onclick=()=>{ showPass($('passForm').hidden); if(!$('passForm').hidden) $('passIn').focus(); };
+$('passForm').onsubmit=ev=>{ ev.preventDefault(); const v=$('passIn').value.trim(); if(!v) return; store.set('wk-pass',v); $('passIn').value=''; $('passIn').blur(); $('passMsg').textContent='Checking…'; pullLogs(st.p); };
+const needPass = () => { setSync('local','Saved on this device · passcode needed'); showPass(true); };
+const refused = () => { setSync('err','Sheet refused: check the passcode'); showPass(true,'The sheet did not accept that. Check the passcode and try again. Your logs are safe on this device.'); };
 function setSync(s,msg){const el=$('syncPill'); if(el){el.dataset.s=s; el.textContent=msg;}}
 const pending = () => {try{return JSON.parse(store.get('wk-pending')||'[]')}catch(e){return []}};
 const savePending = a => store.set('wk-pending',JSON.stringify(a.slice(-200)));
 async function post(p){
   if(!SYNC.url){ setSync('local','Saved on this device'); return false; }
+  if(!pass()){ savePending([...pending(),p]); needPass(); return false; }
   setSync('busy','Saving to sheet…');
+  let no=false;
   try{
-    const r = await fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...p,token:SYNC.token})});
-    const j = await r.json(); if(!j.ok) throw new Error(j.error);
+    const r = await fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...p,token:pass()})});
+    const j = await r.json(); if(!j.ok){ no=true; throw new Error(j.error); }
     setSync('ok','Synced with sheet'); return true;
   }catch(e){
     const q = pending(); q.push(p); savePending(q);
-    setSync('err','Not synced yet: saved on this device'); return false;
+    if(no) refused(); else setSync('err','Not synced yet: saved on this device');
+    return false;
   }
 }
 async function flushPending(){
-  const q = pending(); if(!q.length) return; savePending([]);
-  for(const p of q){ if(!(await post(p))) return; }
+  const q = pending(); if(!q.length) return true; savePending([]);
+  for(let i=0;i<q.length;i++){ if(!(await post(q[i]))){ savePending([...pending(),...q.slice(i+1)]); return false; } }
+  return true;
 }
 const timers = {};
 function queuePush(p){ const id = p.exercise||'tier'; clearTimeout(timers[id]); timers[id] = setTimeout(()=>post(p),1200); }
 async function pullLogs(person){
   if(!SYNC.url){ setSync('local','Saved on this device'); return; }
+  if(!pass()){ needPass(); return; }
   setSync('busy','Loading from sheet…');
+  let no=false;
   try{
     await flushPending();
-    const r = await fetch(`${SYNC.url}?action=get&person=${encodeURIComponent(person)}&token=${encodeURIComponent(SYNC.token)}`);
-    const j = await r.json(); if(!j.ok) throw new Error(j.error);
+    const r = await fetch(`${SYNC.url}?action=get&person=${encodeURIComponent(person)}&token=${encodeURIComponent(pass())}`);
+    const j = await r.json(); if(!j.ok){ no=true; throw new Error(j.error); }
+    showPass(false,'Passcode saved on this device.');
     const grouped = {};
     j.rows.forEach(x=>{ const k=`wk-log|${person}|${x.week}|${x.session}|${x.exercise}`; (grouped[k]=grouped[k]||{})[x.set]={w:String(x.load),r:String(x.reps)}; });
     Object.entries(grouped).forEach(([k,v])=>{ let cur={}; try{cur=JSON.parse(store.get(k)||'{}')||{}}catch(e){} store.set(k,JSON.stringify({...cur,...v})); });
@@ -528,7 +554,7 @@ async function pullLogs(person){
       const a=document.activeElement;
       if(a && a.tagName==='INPUT'){ a.addEventListener('blur',()=>setTimeout(()=>{ renderSession(); if(!$('weight').contains(document.activeElement)) renderWeight(); }),{once:true}); } else { renderSession(); renderWeight(); }
     }
-  }catch(e){ setSync('err','Offline: saved on this device'); }
+  }catch(e){ if(no) refused(); else setSync('err','Offline: saved on this device'); }
 }
 function dayCtx(){ const d = D[st.p].week[st.day]; const m = d[4]||{i:st.day,l:d[0]}; /* the sheet still keeps Full Body in its Sunday column */ return {person:st.p, week:st.week, dayIdx:m.i, dayLabel:m.l, session:d[3]||d[2]}; }
 
