@@ -100,6 +100,9 @@ h1 b{font-weight:500;color:var(--accent)}
 .en .star{color:var(--accent);margin-left:4px}
 .ep{font:11px var(--mono);color:var(--muted);margin-left:6px}
 .cue{font-size:12px;color:var(--muted);margin-top:2px}
+.vid{display:inline-flex;width:fit-content;align-self:flex-start;justify-self:start;align-items:center;gap:4px;font:12px var(--mono);color:var(--accent);text-decoration:none;border:1px solid var(--border2);border-radius:20px;padding:4px 10px;margin:2px 0 6px;min-height:28px}
+.vid:hover{border-color:var(--accent)}
+.vid.sm{font-size:11px;padding:2px 8px;min-height:22px;margin:0 0 0 6px}
 .sets{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:12px var(--mono)}
 .set{display:flex;gap:8px;align-items:center;white-space:nowrap}
 .set .l{color:var(--muted);width:28px;text-align:right}
@@ -378,6 +381,13 @@ const D = {
   },
 };
 
+const VID = {"Barbell bench press": ["JN", "bench press technique"], "DB bench press": ["JN", "dumbbell bench press"], "Incline DB press": ["JN", "incline dumbbell press"], "Seated DB shoulder press": ["JN", "dumbbell shoulder press"], "DB lateral raise": ["JN", "lateral raise"], "Rope tricep pushdown": ["JN", "tricep pushdown"], "Incline DB curl": ["JN", "incline curl"], "DB curl": ["JN", "dumbbell curl"], "Lat pulldown": ["JN", "lat pulldown technique"], "Pull-up": ["JN", "pull up technique"], "Chest-supported DB row": ["JN", "chest supported row"], "Chest-supported machine row": ["JN", "chest supported row"], "Seated cable row": ["JN", "seated cable row"], "Seated cable row, close grip": ["JN", "seated cable row"], "Single-arm DB row": ["JN", "dumbbell row"], "Rear-delt DB reverse fly": ["JN", "rear delt fly"], "Straight-arm pulldown + face pull": ["JN", "face pull"], "Romanian deadlift": ["JN", "romanian deadlift"], "DB Romanian deadlift": ["JN", "romanian deadlift"], "Deadlift (trap bar or conventional)": ["JN", "deadlift technique"], "Hip thrust": ["JN", "hip thrust"], "Hip thrust (barbell or machine)": ["JN", "hip thrust"], "Leg press": ["JN", "leg press"], "Hamstring curl": ["JN", "leg curl"], "Machine chest press": ["JN", "machine chest press"], "DB floor press (or machine chest press)": ["YT", "dumbbell floor press form"], "Landmine press": ["JN", "landmine press"], "Hip abduction machine": ["JN", "hip abduction"], "Hanging knee raise": ["JN", "hanging leg raise"], "Back squat": ["SU", "how to squat"], "Goblet squat to a box": ["SU", "goblet squat"], "Tempo squat (3 s down)": ["SU", "bodyweight squat"], "Bodyweight squat": ["SU", "bodyweight squat"], "Bulgarian split squat": ["SU", "bulgarian split squat"], "Static split squat": ["SU", "split squat"], "Supported split squat": ["SU", "split squat"], "Reverse lunge": ["SU", "lunge"], "DB reverse lunge": ["SU", "lunge"], "Assisted reverse lunge": ["SU", "lunge"], "Step-up, knee-height box": ["SU", "step up"], "Tibialis raise, back to wall": ["SU", "tibialis raise"], "Calf raise": ["SU", "calf raise"], "Seated calf raise": ["SU", "soleus calf raise"], "Straight-knee calf raise": ["SU", "calf raise"], "Dead bug": ["SU", "dead bug"], "Bird dog": ["SU", "bird dog"], "Side-lying open-book rotation": ["SU", "thoracic mobility"], "Thread-the-needle": ["SU", "thoracic mobility"], "Glute bridge": ["SU", "glute bridge"], "Good morning, hands on head": ["SU", "good morning"], "Kettlebell deadlift": ["SU", "kettlebell deadlift"], "Kettlebell sumo deadlift": ["SU", "sumo deadlift"], "Front plank": ["SU", "plank"], "Pallof press": ["SU", "pallof press"], "Band pull-apart": ["SU", "band pull apart"], "Prone Y-T-W raises": ["SU", "Y T W"], "Push-up": ["SU", "push up"], "Push-up (hands on a table if needed)": ["YT", "incline push up beginner form"], "Incline push-up (hands on a table)": ["YT", "incline push up beginner form"], "Farmer carry": ["YT", "farmer carry form"], "Farmer hold, standing still": ["YT", "farmer hold exercise"], "Farmer hold, standing still (backpack or shopping bags)": ["YT", "farmer hold exercise"], "Suitcase carry": ["YT", "suitcase carry form"], "Seated plate rotation": ["YT", "seated plate russian twist feet down"], "Standing bottle woodchop, slow": ["YT", "standing woodchop bodyweight"], "Backpack bent-over row": ["YT", "backpack bent over row at home"], "Backpack bent-over row, two hands": ["YT", "backpack bent over row at home"]};
+const VCH = {JN:['Jeff Nippard','https://www.youtube.com/@JeffNippard/search?query='],SU:['Squat University','https://www.youtube.com/@SquatUniversity/search?query='],YT:['YouTube','https://www.youtube.com/results?search_query=']};
+function vidLink(name, small){
+  const v = VID[name] || ['YT', name.replace(/\(.*?\)/g,'')+' exercise form'];
+  const c = VCH[v[0]];
+  return `<a class="vid${small?' sm':''}" href="${c[1]}${encodeURIComponent(v[1])}" target="_blank" rel="noopener">▶ ${small?'':'Watch: '}${esc(c[0])}</a>`;
+}
 const BAD = {
   upper:{title:'Upper, at home',items:[['Push-up (hands on a table if needed)','Push'],['Backpack bent-over row, two hands','Pull'],['Thread-the-needle','Rotation'],['Farmer hold, standing still (backpack or shopping bags)','Carry']]},
   lower:{title:'Lower, at home',items:[['Tempo squat (3 s down)','Squat'],['Prone Y-T-W raises','Pull'],['Glute bridge','Hinge'],['Reverse lunge','Lunge'],['Bird dog','Rotation'],['Farmer hold, standing still','Carry']]},
@@ -646,7 +656,7 @@ function liftSession(key){
   if(st.week===12) h += `<div class="note"><b>Retest:</b> on your first session of the week, work up to a new 5RM on squat or bench instead of the top set. Log it in the sheet.</div>`;
   if(S.pre && tier==='great') h += `<div class="block">Before</div><div class="note">${esc(S.pre)}</div>`;
   h += `<div class="block">Session · left column is last week, right column is this week (starts the same; change it if you go heavier or lighter), then the reps you did</div><div id="exList">`;
-  h += ex.map((o,n)=>{const e=o.e;return `<details class="ex" data-name="${esc(e[1])}"><summary><span class="num">${String(n+1).padStart(2,'0')}</span><span class="en">${esc(e[1])}${e[0]?'<span class="star">★</span>':''}<span class="ep">${esc(e[2])}</span></span><span class="res"></span></summary><div class="exb"><div class="cue">${esc(e[10])}</div>${setsHTML(e,tier,key,o.i)}</div></details>`}).join('');
+  h += ex.map((o,n)=>{const e=o.e;return `<details class="ex" data-name="${esc(e[1])}"><summary><span class="num">${String(n+1).padStart(2,'0')}</span><span class="en">${esc(e[1])}${e[0]?'<span class="star">★</span>':''}<span class="ep">${esc(e[2])}</span></span><span class="res"></span></summary><div class="exb">${vidLink(e[1])}<div class="cue">${esc(e[10])}</div>${setsHTML(e,tier,key,o.i)}</div></details>`}).join('');
   h += `</div>`;
   const post = typeof S.post==='function' ? S.post(st.week) : S.post;
   if(post && tier==='great') h += `<div class="block">After</div><div class="note">${esc(post)}</div>`;
@@ -711,8 +721,8 @@ function bindLift(key){
 function badSession(key){
   const person = D[st.p], bk = person.bad[key], B = BAD[bk];
   const adds = (person.bad.adds[key]||[]);
-  const items = B.items.map(i=>`<li><span>${esc(i[0])}</span><span class="pt">${esc(i[1])}</span></li>`).join('') +
-    adds.map(i=>`<li><span>${esc(i[0])}<span class="add">added for you</span></span><span class="pt">${esc(i[1])}</span></li>`).join('');
+  const items = B.items.map(i=>`<li><span>${esc(i[0])} ${vidLink(i[0],1)}</span><span class="pt">${esc(i[1])}</span></li>`).join('') +
+    adds.map(i=>`<li><span>${esc(i[0])} ${vidLink(i[0],1)}<span class="add">added for you</span></span><span class="pt">${esc(i[1])}</span></li>`).join('');
   const prat = st.p==='prat';
   return `<div class="session"><div class="shead"><div><div class="stitle">Bad day · <b>${esc(B.title)}</b></div><div class="sgoal">No gym, no overload. Just move every pattern. This still counts as a done day.</div></div><div class="badges"><span class="badge hi">10–15 min</span><span class="badge">3 rounds · 40 s on / 20 s off</span></div></div>
   <div class="card bad"><h3>Home circuit</h3><p>Use a backpack or two filled shopping bags for load. Carries are a standing hold: no walking with load indoors.</p><ol class="circuit">${items}</ol></div>
